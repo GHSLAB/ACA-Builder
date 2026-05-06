@@ -562,6 +562,9 @@ def applyTransform(ob,
 
 # 强制聚焦到对象
 def focusObj(object:bpy.types.Object):
+    # 验证对象非空
+    if object is None: return
+
     # 先要保证对象可见，否则后续无法选中
     showObj(object)
     # 260318 避免使用bpy.ops操作，提高效率
@@ -1078,6 +1081,9 @@ def hideHierarchy(obj:bpy.types.Object):
 
 # 强制显示对象
 def showObj(object:bpy.types.Object) : 
+    # 验证对象非空
+    if object is None: return
+    
     object.hide_set(False)          # “眼睛”
     object.hide_viewport = False    # “屏幕”，含在viewport中
     object.hide_render = False      # “相机”，渲染

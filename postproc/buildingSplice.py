@@ -139,9 +139,6 @@ def addSplice(fromBuilding:bpy.types.Object,
     renameSpliceHierarchy(fromBuilding)
     renameSpliceHierarchy(toBuilding)
 
-    # 5、聚焦在combo对象
-    utils.focusObj(comboObj)
-
     return result
 
 # 判断建筑可能的拼接方式

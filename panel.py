@@ -374,11 +374,13 @@ class ACA_PT_basic(bpy.types.Panel):
                                     even_columns=True)
         # 添加抱厦
         btnMultiFloor1 = toolBar.column(align=True)
+        isSpliced = (bData.splice_id != '')
+        btnSpliceName = _("拼接建筑") if not isSpliced else _("解除拼接")
         op = btnMultiFloor1.operator(
                         "aca.splice_building",
                         icon='AUTOMERGE_ON',
-                        text=_("拼接建筑"),
-                        # depress=True,
+                        text=btnSpliceName,
+                        depress=isSpliced,
                         )   
         # 建筑集成
         btnMultiFloor1 = toolBar.column(align=True)

@@ -1651,6 +1651,10 @@ class ACA_OT_SPLICE_BUILDING(bpy.types.Operator):
         utils.outputMsg(_("拼接建筑：分析中..."))
 
         timeStart = time.time()
+
+        # 保存用户选择的对象，以便后续重新选中
+        selectedObjects = [selectedObj for selectedObj in context.selected_objects]
+        activeObj = context.active_object
         
         # 1、验证用户选择的context --------------------------
         # 获取选中的建筑
@@ -1688,6 +1692,20 @@ class ACA_OT_SPLICE_BUILDING(bpy.types.Operator):
             toBuilding = toBuilding,
         )
         result = utils.fastRun(funproxy)
+
+        # 恢复用户选择的对象
+        isAllBuilding = True
+        for obj in selectedObjects:
+            obj.select_set(True)
+            if hasattr(obj,'ACA_data'):
+                if obj.ACA_data.aca_type == con.ACA_TYPE_BUILDING:
+                    isAllBuilding = False
+        # 恢复活动对象
+        bpy.context.view_layer.objects.active = activeObj
+        # 如果都是building对象，则选择combo对象
+        if not isAllBuilding:
+            comboRoot = utils.getComboRoot(fromBuilding)
+            utils.focusObj(comboRoot)
 
         if 'FINISHED' in result:
             runTime = time.time() - timeStart

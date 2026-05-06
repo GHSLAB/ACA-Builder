@@ -1457,7 +1457,9 @@ def splitCombo(comboObj:bpy.types.Object):
                                          @ building.matrix_local)
                 
                 # 3、重新显示子建筑边框
-                utils.focusObj(building)
+                utils.showObj(building)
+                building.select_set(True)
+                bpy.context.view_layer.objects.active = building
     
     # 删除combo目录
     bpy.data.collections.remove(comboColl)
