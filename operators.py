@@ -1636,7 +1636,7 @@ class ACA_OT_ADD_LOGGIA(bpy.types.Operator):
         
         return {'FINISHED'}
     
-# 添加抱厦
+# 添加抱厦拼接
 class ACA_OT_SPLICE_BUILDING(bpy.types.Operator):
     bl_idname="aca.splice_building"
     bl_label = _("拼接建筑")
@@ -1644,13 +1644,30 @@ class ACA_OT_SPLICE_BUILDING(bpy.types.Operator):
     bl_description = _('将多个建筑重叠的瓦面、柱网等进行裁剪拼接，请将抱厦做为活动的选择项(最后选择)')
     
     def execute(self, context): 
+        timeStart = time.time()
+
+        # 1、解除拼接
+        buildingObj,bData,oData = utils.getRoot(context.object)
+        if bData is not None:
+            if bData.splice_id != '':
+                from .postproc import buildingSplice
+                funproxy = partial(
+                    buildingSplice.delSplice,
+                    buildingObj = buildingObj,
+                )
+                result = utils.fastRun(funproxy)
+                if 'FINISHED' in result:
+                    runTime = time.time() - timeStart
+                    msg = _('解除拼接完成 | 运行时间【%.1f秒】') % runTime
+                    self.report({'INFO'},msg)
+                    return {'FINISHED'}
+        
+        # 2、添加拼接
         # 开启进度条
         from . import build
         build.isFinished = False
         build.progress = 0
         utils.outputMsg(_("拼接建筑：分析中..."))
-
-        timeStart = time.time()
 
         # 保存用户选择的对象，以便后续重新选中
         selectedObjects = [selectedObj for selectedObj in context.selected_objects]

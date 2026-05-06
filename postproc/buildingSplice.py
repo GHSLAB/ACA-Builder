@@ -134,9 +134,6 @@ def addSplice(fromBuilding:bpy.types.Object,
         pp.actionid = SPLICE_ID
         pp.parameter = para
 
-    # 标注combo为已拼接
-    comboData['splice_id'] = SPLICE_ID
-
     # 为所有的SPLICE修改器追加splice_id标识，便于后续的保存、识别、自动生成
     # 遍历所有的对象
     def renameSpliceModifier(obj):
@@ -343,6 +340,9 @@ def delSplice(buildingObj:bpy.types.Object):
         coll = buildingObj.users_collection[0]
         coll.color_tag = 'NONE'
 
+        # 清除Building的splice_id标识
+        buildingObj.ACA_data['splice_id'] = ''
+
         # 清除修改器
         buildingChildren = utils.getChildrenHierarchy(buildingObj)
         for obj in buildingChildren:
@@ -368,7 +368,7 @@ def delSplice(buildingObj:bpy.types.Object):
     for obj in boolObjs:
         bpy.data.objects.remove(obj)
 
-    return
+    return {'FINISHED'}
 
 # 生成拼接编号
 def __setSpliceID(buildingObj:bpy.types.Object):
