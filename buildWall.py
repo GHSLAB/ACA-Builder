@@ -215,14 +215,14 @@ def __drawWall(wallProxy:bpy.types.Object):
     extrudeHeight = wallHeight/10
     # 260410 根据两侧是否折角决定是否内收，避免墙缝
     bodyWidth = wallLength
-    if bevelSide == 'Y':
-        bodyWidth -= bodyShrink*2
-    elif bevelSide in ('L','R'):
+    if bevelSide == '0': # 两侧折角
+        bodyWidth -= bodyShrink*2*1.414
+    elif bevelSide in ('1','2'): # 左侧折角/右侧折角
         bodyWidth -= bodyShrink
     bodyX = 0
-    if bevelSide == 'L':
+    if bevelSide == '1': # 左侧折角
         bodyX += bodyShrink/2
-    elif bevelSide == 'R':
+    elif bevelSide == '2': # 右侧折角
         bodyX -= bodyShrink/2
     bodyObj = utils.drawHexagon(
         name=_('墙体'),
@@ -255,7 +255,7 @@ def __drawWall(wallProxy:bpy.types.Object):
     # 赋材质
     mat.paint(bodyObj,con.M_WALL)
     # 260410 仅在两侧都做折边时才添加导角，以避免墙缝
-    if bevelSide == 'Y':
+    if bevelSide == '0': # 两侧折角
         utils.addModifierBevel(bodyObj, width=con.BEVEL_HIGH)
     
     # 布尔合并上身和下碱
