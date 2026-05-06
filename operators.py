@@ -1741,6 +1741,27 @@ class ACA_OT_COMBO_BUILDING(bpy.types.Operator):
     def execute(self, context): 
         timeStart = time.time()
 
+        # 1、是否取消组合？
+        comboRoot = utils.getComboRoot(context.object)
+        if comboRoot is not None:
+            # 调用取消组合
+            from .postproc import buildingCombo
+            funproxy = partial(
+                buildingCombo.splitCombo,
+                comboObj = comboRoot,
+            )
+            result = utils.fastRun(funproxy)
+
+            if 'FINISHED' in result:
+                runTime = time.time() - timeStart
+                msg = _('建筑集成完成 | 运行时间【%.1f秒】') % runTime
+                self.report({'INFO'},msg)
+                return {'FINISHED'}
+            else:
+                print(_("解除组合失败"))
+                return {'CANCELLED'}
+
+        # 2、是否组合？
         # 查找待合并的建筑
         buildingList = []
         
@@ -1759,7 +1780,7 @@ class ACA_OT_COMBO_BUILDING(bpy.types.Operator):
 
         # 确保至少选择了2个建筑
         if len(buildingList) < 2: 
-            print(_("建筑集成失败，未找到多个待集成的建筑"))
+            utils.popMessageBox(_("当前只选择了一个建筑，请选择需要组合的多个建筑"))
             return {'CANCELLED'}
         
         from .postproc import buildingCombo

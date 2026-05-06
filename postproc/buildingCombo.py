@@ -1428,3 +1428,40 @@ def addCombo(buildingList:List[bpy.types.Object]):
     fitBoundBox(comboNewObj)
 
     return comboNewObj
+
+# 解除组合
+def splitCombo(comboObj:bpy.types.Object):
+    # ACA根目录
+    rootColl = bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
+    # combo目录
+    comboColl = comboObj.users_collection[0]
+    
+    # 将combo的子建筑逐一迁移到根目录下
+    for building in comboObj.children:
+        if hasattr(building,'ACA_data'):
+            bData:acaData = building.ACA_data
+            if bData.aca_type == con.ACA_TYPE_BUILDING:
+                # 1、更改目录级别
+                buildingColl = building.users_collection[0]
+                # 关联到根目录
+                rootColl.children.link(buildingColl)
+                # 从combo目录中删除
+                comboColl.children.unlink(buildingColl)
+
+                # 2、解除父子关系
+                # 删除combo节点
+                building.parent = None
+                # 应用父节点矩阵
+                building.matrix_world = (comboObj.matrix_world.inverted() 
+                                         @ comboObj.matrix_world 
+                                         @ building.matrix_local)
+                
+                # 3、重新显示子建筑边框
+                utils.focusObj(building)
+    
+    # 删除combo目录
+    bpy.data.collections.remove(comboColl)
+    # 删除combo节点
+    utils.delObject(comboObj)
+
+    return {'FINISHED'}

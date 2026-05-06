@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: ACA Builder\n"
-"POT-Creation-Date: 2026-04-24 19:32+0800\n"
-"PO-Revision-Date: 2026-04-24 19:33+0800\n"
+"POT-Creation-Date: 2026-05-06 13:49+0800\n"
+"PO-Revision-Date: 2026-05-06 13:49+0800\n"
 "Last-Translator: ACA Builder Team <noreply@example.com>\n"
 "Language-Team: English <en@li.org>\n"
 "Language: en_US\n"
@@ -14,20 +14,20 @@ msgstr ""
 "X-Poedit-Basepath: ../../..\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: build.py:47 build.py:321
+#: build.py:48 build.py:331
 msgid "无法创建该类型的建筑："
 msgstr "Cannot create this type of building: "
 
-#: build.py:218
+#: build.py:228
 #, python-format
 msgid "无法创建该类型的建筑,%s"
 msgstr "Cannot create this type of building, %s"
 
-#: build.py:247
+#: build.py:257
 msgid "删除失败，未找到建筑未合并的本体"
 msgstr "Deletion failed, original building not found"
 
-#: build.py:374
+#: build.py:384
 msgid ""
 "盝顶设置异常，斗栱出跳或盝顶檐步架宽太小。请使用有出跳的斗栱，或增加盝顶檐步"
 "架宽。"
@@ -35,7 +35,7 @@ msgstr ""
 "Truncated-Hip Roof setting error, Dougong Projection or Eave Tread Span is "
 "too small. Please use Dougong with projection, or increase Eave Tread Span."
 
-#: build.py:380
+#: build.py:390
 msgid "无法生成平坐，请启用斗栱，且斗栱应该有足够的出跳。"
 msgstr ""
 "Cannot generate Balcony, please enable Dougong and ensure Dougong has "
@@ -121,7 +121,7 @@ msgstr "No Dougong, cannot build Balcony"
 
 #: buildBalcony.py:666 buildBalcony.py:746 buildDoor.py:493 buildDoor.py:540
 #: buildDoor.py:1226 buildDoor.py:1464 buildDoor.py:1555 buildDoor.py:1684
-#: buildFloor.py:368
+#: buildFloor.py:366
 msgid "未找到建筑根节点或设计数据"
 msgstr "Building root node or design data not found"
 
@@ -252,229 +252,6 @@ msgstr "Corner Back"
 msgid "盖板"
 msgstr "Cover Plate"
 
-#: buildCombo.py:48
-msgid "addComboLevel失败，已经为组合建筑。"
-msgstr "__addComboLevel failed, already a combined building."
-
-#: buildCombo.py:54 buildCombo.py:1318
-msgid "建筑组合"
-msgstr "Building Combine"
-
-#: buildCombo.py:77
-msgid "添加组合根节点..."
-msgstr "Adding combo root node..."
-
-#: buildCombo.py:88
-msgid "删除组合建筑失败，不是组合建筑。"
-msgstr "Failed to delete combo building, not a combo building."
-
-#: buildCombo.py:93
-msgid "删除组合建筑失败，不止一个建筑存在。"
-msgstr "Failed to delete combo building, more than one building exists."
-
-#: buildCombo.py:142
-msgid "后处理异常：参数中不是期望的两个id"
-msgstr "Post-processing error: parameters do not contain expected two IDs"
-
-#: buildCombo.py:155
-msgid "后处理异常：无法匹配建筑spliceid"
-msgstr "Post-processing error: cannot match building spliceid"
-
-#: buildCombo.py:164
-msgid "无法识别的后处理类型"
-msgstr "Unrecognized post-processing type"
-
-#: buildCombo.py:173
-msgid "开始更新......"
-msgstr "Starting update......"
-
-#: buildCombo.py:183
-msgid "找不到主建筑，修改组合建筑失败"
-msgstr "Cannot find main building, update combo failed."
-
-#: buildCombo.py:450
-msgid "0-重檐"
-msgstr "0-Double Eave"
-
-#: buildCombo.py:452
-msgid "1-简单重楼"
-msgstr "1-Simple Multi-Floor"
-
-#: buildCombo.py:454
-msgid "2-重楼+平坐"
-msgstr "2-Multi-Floor + Balcony"
-
-#: buildCombo.py:456
-msgid "3-重楼+腰檐"
-msgstr "3-Multi-Floor + Middle Eave"
-
-#: buildCombo.py:458
-msgid "4-重楼+腰檐+平坐(无栏杆)"
-msgstr "4-Multi-Floor + Middle Eave + Balcony (No Railing)"
-
-#: buildCombo.py:460
-msgid "5-重楼+腰檐+平坐(有栏杆)"
-msgstr "5-Multi-Floor + Middle Eave + Balcony (With Railing)"
-
-#: buildCombo.py:462
-msgid "6-重楼+腰檐+回廊"
-msgstr "6-Multi-Floor + Middle Eave + Loggia"
-
-#: buildCombo.py:464
-msgid "7-下出平坐"
-msgstr "7-Lower Balcony"
-
-#: buildCombo.py:563
-msgid "只有主体建筑可以做重楼，月台无法做重楼"
-msgstr ""
-"Only main building can have Multi-Floor, Terrace cannot have Multi-Floor"
-
-#: buildCombo.py:572
-msgid "暂时只用庑殿、歇山屋顶样式支持添加重楼"
-msgstr ""
-"Currently only Hip Roof and Hip-and-Gable Roof styles support adding Multi-"
-"Floor"
-
-#: buildCombo.py:579
-msgid "当前建筑尚未生成屋顶，请先设置完成屋顶参数"
-msgstr ""
-"Current building has not generated roof yet, please set roof parameters first"
-
-#: buildCombo.py:584
-msgid "无法在平座层上做重檐或披檐，请选择其他楼层"
-msgstr ""
-"Cannot add Double Eave or Pent Eave on Balcony level, please select other "
-"floor"
-
-#: buildCombo.py:598
-msgid "收分验证失败：斗栱出跳与重檐收分合计至少应3斗口，请更换斗栱，或增加收分"
-msgstr ""
-"Verification failed: Dougong Projection and Story Taper should total at "
-"least 3 Doukou, please change Dougong or increase Story Taper"
-
-#: buildCombo.py:608
-#, python-format
-msgid "面阔尽间当前[%s],应大于[%s]"
-msgstr "Outermost Bay width is currently [%s], should be greater than [%s]"
-
-#: buildCombo.py:610 buildCombo.py:612 buildCombo.py:614
-#, python-format
-msgid "面阔梢间当前[%s],应大于[%s]"
-msgstr "End Bay width is currently [%s], should be greater than [%s]"
-
-#: buildCombo.py:618
-#, python-format
-msgid "进深梢间当前[%s],应大于[%s]"
-msgstr "End Bay depth is currently [%s], should be greater than [%s]"
-
-#: buildCombo.py:620
-#, python-format
-msgid "进深次间当前[%s],应大于[%s]"
-msgstr "Secondary Bay depth is currently [%s], should be greater than [%s]"
-
-#: buildCombo.py:622 buildCombo.py:624
-#, python-format
-msgid "进深明间当前[%s],应大于[%s]"
-msgstr "Center Bay depth is currently [%s], should be greater than [%s]"
-
-#: buildCombo.py:627
-#, python-format
-msgid ""
-"收分验证失败：%s（注意：如果下层已经有回廊，建议不要使用方案“6-重楼+腰檐+回"
-"廊”，可以尝试使用方案“4-重楼+腰檐+平坐(无栏杆)”）"
-msgstr ""
-"Taper verification failed: %s (Note: If lower floor already has Loggia, "
-"suggest not using scheme \"6-Multi-Floor+Middle Eave+Loggia\", can try "
-"scheme \"4-Multi-Floor+Middle Eave+Balcony (No Railing)\")"
-
-#: buildCombo.py:635 buildFloor.py:1623
-msgid "添加重楼子建筑..."
-msgstr "Adding Multi-Floor sub-building..."
-
-#: buildCombo.py:654
-msgid "素平柱础"
-msgstr "Plinth"
-
-#: buildCombo.py:655 buildFloor.py:1095
-msgid "柱顶石"
-msgstr "Plinth Stone"
-
-#: buildCombo.py:800
-msgid ".平坐"
-msgstr ".Balcony"
-
-#: buildCombo.py:858
-msgid ".重楼"
-msgstr ".Multi-Floor"
-
-#: buildCombo.py:860
-msgid ".重檐"
-msgstr ".Double Eave"
-
-#: buildCombo.py:998
-msgid "重新计算楼阁高度..."
-msgstr "Recalculating Pavilion height..."
-
-#: buildCombo.py:1194
-#, python-format
-msgid "楼阁收分失败：尽间尺寸请至少加大%s"
-msgstr ""
-"Pavilion Taper failed: Outermost Bay width should be increased by at least %s"
-
-#: buildCombo.py:1200
-#, python-format
-msgid "楼阁收分失败：梢间尺寸当前%s，需大于收分%s"
-msgstr ""
-"Pavilion Taper failed: End Bay width is currently %s, should be greater than "
-"taper %s"
-
-#: buildCombo.py:1206
-#, python-format
-msgid "楼阁收分失败：次间尺寸当前%s，需大于收分%s"
-msgstr ""
-"Pavilion Taper failed: Secondary Bay width is currently %s, should be "
-"greater than taper %s"
-
-#: buildCombo.py:1212
-#, python-format
-msgid "楼阁收分失败：明间尺寸当前%s，需大于收分%s"
-msgstr ""
-"Pavilion Taper failed: Center Bay width is currently %s, should be greater "
-"than taper %s"
-
-#: buildCombo.py:1215 buildCombo.py:1245
-msgid "楼阁收分失败，未知原因"
-msgstr "Pavilion Taper failed, unknown reason"
-
-#: buildCombo.py:1224
-#, python-format
-msgid "楼阁收分失败：进深梢间尺寸当前%s，需大于收分%s"
-msgstr ""
-"Pavilion Taper failed: End Bay depth is currently %s, should be greater than "
-"taper %s"
-
-#: buildCombo.py:1230
-#, python-format
-msgid "楼阁收分失败：进深次间应至少增加%s"
-msgstr ""
-"Pavilion Taper failed: Secondary Bay depth should be increased by at least %s"
-
-#: buildCombo.py:1236
-#, python-format
-msgid "楼阁收分失败：进深明间尺寸应增加%s"
-msgstr "Pavilion Taper failed: Center Bay depth should be increased by %s"
-
-#: buildCombo.py:1242
-#, python-format
-msgid "楼阁收分失败：进深明间尺寸当前%s，需大于2倍收分%s"
-msgstr ""
-"Pavilion Taper failed: Center Bay depth is currently %s, should be greater "
-"than 2x taper %s"
-
-#: buildCombo.py:1308
-msgid "建筑已在同一个集合中，不再做集成"
-msgstr "Buildings are already in the same collection, no integration needed"
-
 #: buildDoor.py:46 buildDoor.py:1611 buildDoor.py:1759
 msgid "仔边"
 msgstr "Small Stile"
@@ -493,7 +270,7 @@ msgid "扇心"
 msgstr "Lattice Panel"
 
 #: buildDoor.py:123 buildDoor.py:207 buildDoor.py:338 buildDoor.py:343
-#: buildDoor.py:375 data.py:1023
+#: buildDoor.py:375 data.py:1028
 msgid "裙板"
 msgstr "Skirt Panel"
 
@@ -515,11 +292,11 @@ msgstr "Cannot determine whether to use Sill Wall when building Partition"
 msgid "无法找到geshanData:%s"
 msgstr "Cannot find geshanData: %s"
 
-#: buildDoor.py:383 panel.py:950
+#: buildDoor.py:383 panel.py:953
 msgid "隔扇窗"
 msgstr "Lattice Window"
 
-#: buildDoor.py:385 panel.py:946
+#: buildDoor.py:385 panel.py:949
 msgid "隔扇门"
 msgstr "Lattice Door"
 
@@ -605,7 +382,7 @@ msgstr "Upper Window Post"
 msgid "下窗楹"
 msgstr "Lower Window Post"
 
-#: buildDoor.py:1154 data.py:1255
+#: buildDoor.py:1154 data.py:1260
 msgid "门簪"
 msgstr "Door Pin"
 
@@ -630,11 +407,11 @@ msgstr "Door Leaf"
 msgid "门边"
 msgstr "Door Edge"
 
-#: buildDoor.py:1349 data.py:1251
+#: buildDoor.py:1349 data.py:1256
 msgid "门钉"
 msgstr "Door Nail"
 
-#: buildDoor.py:1391 data.py:1247
+#: buildDoor.py:1391 data.py:1252
 msgid "铺首"
 msgstr "Door Knocker"
 
@@ -650,11 +427,11 @@ msgstr "Partition"
 msgid "直棂条"
 msgstr "Vertical Bar"
 
-#: buildDoor.py:1670 buildWall.py:64 operators.py:530 panel.py:937
+#: buildDoor.py:1670 buildWall.py:64 operators.py:530 panel.py:940
 msgid "直棂窗"
 msgstr "Bar Window"
 
-#: buildDoor.py:1807 buildWall.py:68 operators.py:552 panel.py:963
+#: buildDoor.py:1807 buildWall.py:68 operators.py:552 panel.py:966
 msgid "支摘窗"
 msgstr "Flip Window"
 
@@ -670,11 +447,11 @@ msgstr "Dougong Plate"
 msgid "平板枋.山面"
 msgstr "Dougong Plate.Gable Side"
 
-#: buildDougong.py:384 data.py:1079
+#: buildDougong.py:384 data.py:1084
 msgid "柱头斗栱"
 msgstr "Column Dougong"
 
-#: buildDougong.py:473 data.py:1091
+#: buildDougong.py:473 data.py:1096
 msgid "转角斗栱"
 msgstr "Corner Dougong"
 
@@ -682,7 +459,7 @@ msgstr "Corner Dougong"
 msgid "山墙斗栱裁剪"
 msgstr "Gable Wall Dougong Clipping"
 
-#: buildDougong.py:622 buildDougong.py:676 data.py:1083
+#: buildDougong.py:622 buildDougong.py:676 data.py:1088
 msgid "补间斗栱"
 msgstr "Inter Dougong"
 
@@ -694,105 +471,113 @@ msgstr "Dougong layout error, input is not building root node"
 msgid "斗栱枋"
 msgstr "Dougong Fang"
 
-#: buildFloor.py:234 data.py:1125
+#: buildFloor.py:232 data.py:1130
 msgid "霸王拳"
 msgstr "Bawangquan"
 
-#: buildFloor.py:397 buildFloor.py:781 buildFloor.py:1668 buildWall.py:74
-#: data.py:1051 data.py:1131
+#: buildFloor.py:395 buildFloor.py:779 buildFloor.py:1667 buildWall.py:74
+#: data.py:1056 data.py:1136
 msgid "雀替"
 msgstr "Queti"
 
-#: buildFloor.py:431 data.py:1043 data.py:1137
+#: buildFloor.py:429 data.py:1048 data.py:1142
 msgid "穿插枋"
 msgstr "Cross Tiebeam"
 
-#: buildFloor.py:520
+#: buildFloor.py:518
 msgid "穿插枋."
 msgstr "Cross Tiebeam."
 
-#: buildFloor.py:561
+#: buildFloor.py:559
 msgid "金枋"
 msgstr "Inter Tiebeam"
 
-#: buildFloor.py:679
+#: buildFloor.py:677
 msgid "金枋."
 msgstr "Inter Tiebeam."
 
-#: buildFloor.py:839 buildFloor.py:926
+#: buildFloor.py:837 buildFloor.py:924
 msgid "额枋."
 msgstr "Architrave."
 
-#: buildFloor.py:881
+#: buildFloor.py:879
 msgid "由额垫板."
 msgstr "Architrave Board."
 
-#: buildFloor.py:904
+#: buildFloor.py:902
 msgid "小额枋."
 msgstr "Minor Architrave."
 
-#: buildFloor.py:1069 operators.py:203
+#: buildFloor.py:1067 operators.py:203
 msgid "面阔间数不能为偶数"
 msgstr "Bay Width count cannot be even"
 
-#: buildFloor.py:1147
+#: buildFloor.py:1093 postproc/buildingCombo.py:674
+msgid "柱顶石"
+msgstr "Plinth Stone"
+
+#: buildFloor.py:1145
 msgid "柱定位点."
 msgstr "Pillar Locator."
 
-#: buildFloor.py:1202
+#: buildFloor.py:1200
 msgid "柱子."
 msgstr "Pillar."
 
-#: buildFloor.py:1431 postproc/buildingSplice.py:737
-#: postproc/buildingSplice.py:755 postproc/buildingSplice.py:1097
-#: postproc/buildingSplice.py:1117 postproc/buildingSplice.py:1830
-#: postproc/buildingSplice.py:1850 postproc/buildingSplice.py:2334
-#: postproc/buildingSplice.py:2354
+#: buildFloor.py:1429 postproc/buildingSplice.py:786
+#: postproc/buildingSplice.py:804 postproc/buildingSplice.py:1146
+#: postproc/buildingSplice.py:1166 postproc/buildingSplice.py:1882
+#: postproc/buildingSplice.py:1902 postproc/buildingSplice.py:2389
+#: postproc/buildingSplice.py:2409
 msgid "柱子"
 msgstr "Pillar"
 
-#: buildFloor.py:1498 buildOther/buildYardWall.py:448
+#: buildFloor.py:1497 buildOther/buildYardWall.py:448
 msgid "创建新建筑..."
 msgstr "Creating new building..."
 
-#: buildFloor.py:1518 buildOther/buildYardWall.py:454
+#: buildFloor.py:1517 buildOther/buildYardWall.py:454
 msgid "更新建筑..."
 msgstr "Updating building..."
 
-#: buildFloor.py:1573
+#: buildFloor.py:1572
 msgid "穿插枋拼接上檐柱网失败，该建筑没有做重檐"
 msgstr ""
 "Failed to connect Cross Tiebeam to upper eave pillar network, building does "
 "not have double eaves"
 
-#: buildFloor.py:1580
+#: buildFloor.py:1579
 msgid "穿插枋拼接上檐柱网失败，未找到上檐柱网"
 msgstr ""
 "Failed to connect Cross Tiebeam to upper eave pillar network, upper eave "
 "pillar network not found"
 
-#: buildFloor.py:1698
+#: buildFloor.py:1622 postproc/buildingCombo.py:654
+msgid "添加重楼子建筑..."
+msgstr "Adding Multi-Floor sub-building..."
+
+#: buildFloor.py:1697
 #, python-format
 msgid "回廊宽度太小，建议在[%s]~[%s]左右"
 msgstr "Loggia width is too small, suggested range is [%s]~[%s]"
 
-#: buildFloor.py:1707
+#: buildFloor.py:1706
 msgid "面阔明间宽度不足以做内收廊间"
 msgstr "Center Bay width is insufficient for inward corridor"
 
-#: buildFloor.py:1710
+#: buildFloor.py:1709
 msgid "面阔次间宽度不足以做内收廊间"
 msgstr "Secondary Bay width is insufficient for inward corridor"
 
-#: buildFloor.py:1713
+#: buildFloor.py:1712
 msgid "面阔梢间宽度不足以做内收廊间"
 msgstr "End Bay width is insufficient for inward corridor"
 
-#: buildFloor.py:1716
+#: buildFloor.py:1715
 msgid "进深次间宽度不足以做内收廊间"
 msgstr "Secondary Bay depth is insufficient for inward corridor"
 
-#: buildFloor.py:1719
+#: buildFloor.py:1718
 msgid "进深梢间宽度不足以做内收廊间"
 msgstr "End Bay depth is insufficient for inward corridor"
 
@@ -836,29 +621,37 @@ msgstr "Eave A Clipping"
 msgid "出檐B裁剪"
 msgstr "Eave B Clipping"
 
-#: buildOther/buildLoggia.py:1179 buildRooftile.py:1485 data.py:1177
+#: buildOther/buildLoggia.py:1179 buildRooftile.py:1485 data.py:1182
 msgid "螭吻"
 msgstr "Chiwen"
 
-#: buildOther/buildTerrace.py:24
+#: buildOther/buildTerrace.py:22
+msgid "请选择一个ACA建筑对象"
+msgstr "Please select one or more building objects first"
+
+#: buildOther/buildTerrace.py:47
 msgid "抱歉，该建筑不支持添加月台"
 msgstr "This building does not support adding a terrace"
 
-#: buildOther/buildTerrace.py:39
+#: buildOther/buildTerrace.py:60
 msgid "已经有一个月台，不能再生成新的月台"
 msgstr "A Terrace already exists, cannot generate a new one"
 
-#: buildOther/buildTerrace.py:44
+#: buildOther/buildTerrace.py:65
 msgid ".月台"
 msgstr ".Terrace"
 
-#: buildOther/buildTerrace.py:54
+#: buildOther/buildTerrace.py:76
 msgid "添加月台子建筑..."
 msgstr "Adding Terrace sub-building..."
 
-#: buildOther/buildTerrace.py:110
-msgid "删除组合建筑失败，找不到主建筑。"
-msgstr "Failed to delete combo building, not a combo building."
+#: buildOther/buildTerrace.py:115
+msgid "删除月台失败，找不到主建筑。"
+msgstr "Failed to delete terrace, cannot find main building."
+
+#: buildOther/buildTerrace.py:159
+msgid "月台数据初始化失败，无法找到父建筑"
+msgstr "Terrace data initialization failed, parent building not found"
 
 #: buildOther/buildYardWall.py:39
 msgid "瓦顶"
@@ -877,7 +670,7 @@ msgstr "Vertical Tiling"
 msgid "开始墙体筑造..."
 msgstr "Starting wall construction..."
 
-#: buildOther/buildYardWall.py:148 buildRoof.py:3984 buildWall.py:200
+#: buildOther/buildYardWall.py:148 buildRoof.py:3985 buildWall.py:200
 msgid "下碱"
 msgstr "Lower Wall"
 
@@ -885,23 +678,23 @@ msgstr "Lower Wall"
 msgid "上身"
 msgstr "Upper Wall"
 
-#: buildOther/buildYardWall.py:193 buildRooftile.py:1239 data.py:1155
+#: buildOther/buildYardWall.py:193 buildRooftile.py:1239 data.py:1160
 msgid "滴水"
 msgstr "Drip Tile"
 
-#: buildOther/buildYardWall.py:205 buildRooftile.py:1276 data.py:1151
+#: buildOther/buildYardWall.py:205 buildRooftile.py:1276 data.py:1156
 msgid "瓦当"
 msgstr "Tile End"
 
-#: buildOther/buildYardWall.py:217 buildRooftile.py:1215 data.py:1143
+#: buildOther/buildYardWall.py:217 buildRooftile.py:1215 data.py:1148
 msgid "板瓦"
 msgstr "Flat Tile"
 
-#: buildOther/buildYardWall.py:230 buildRooftile.py:1226 data.py:1147
+#: buildOther/buildYardWall.py:230 buildRooftile.py:1226 data.py:1152
 msgid "筒瓦"
 msgstr "Round Tile"
 
-#: buildOther/buildYardWall.py:244 buildRoof.py:3528 data.py:1113
+#: buildOther/buildYardWall.py:244 buildRoof.py:3529 data.py:1118
 msgid "博缝板"
 msgstr "Bargeboard"
 
@@ -909,7 +702,7 @@ msgstr "Bargeboard"
 msgid "正脊"
 msgstr "Main Ridge"
 
-#: buildOther/buildYardWall.py:312 data.py:1243
+#: buildOther/buildYardWall.py:312 data.py:1248
 msgid "墙檐"
 msgstr "Wall Eave"
 
@@ -937,276 +730,276 @@ msgstr "East Yard Wall"
 msgid "完成墙体构造"
 msgstr "Wall construction completed"
 
-#: buildPlatform.py:64
+#: buildPlatform.py:65
 msgid "夯土"
 msgstr "Rammed Earth"
 
-#: buildPlatform.py:83 data.py:955
+#: buildPlatform.py:84 data.py:960
 msgid "方砖缦地"
 msgstr "Square Brick Floor"
 
-#: buildPlatform.py:117 buildPlatform.py:145
+#: buildPlatform.py:118 buildPlatform.py:146
 msgid "阶条石"
 msgstr "Step Stone"
 
-#: buildPlatform.py:172
+#: buildPlatform.py:173
 msgid "埋头角柱"
 msgstr "Corner Post"
 
-#: buildPlatform.py:201
+#: buildPlatform.py:202
 msgid "陡板-前后檐"
 msgstr "Steep Board-Front/Back Eaves"
 
-#: buildPlatform.py:229
+#: buildPlatform.py:230
 msgid "陡板-两山"
 msgstr "Steep Board-Gable Sides"
 
-#: buildPlatform.py:264
+#: buildPlatform.py:265
 msgid "台明"
 msgstr "Base"
 
-#: buildPlatform.py:425
+#: buildPlatform.py:426
 msgid "无法生成踏跺，id="
 msgstr "Cannot generate Step, id="
 
-#: buildPlatform.py:464
+#: buildPlatform.py:465
 msgid "踏跺proxy"
 msgstr "Step Proxy"
 
-#: buildPlatform.py:565
+#: buildPlatform.py:566
 msgid "象眼石"
 msgstr "Step Incline Stone"
 
-#: buildPlatform.py:594
+#: buildPlatform.py:595
 msgid "垂带"
 msgstr "Vertical Belt"
 
-#: buildPlatform.py:660
+#: buildPlatform.py:661
 msgid "台阶"
 msgstr "Stairs"
 
-#: buildPlatform.py:695 postproc/buildingJoin.py:30
+#: buildPlatform.py:696 postproc/buildingJoin.py:30
 msgid "踏跺."
 msgstr "Step."
 
-#: buildPlatform.py:734
+#: buildPlatform.py:735
 msgid "土衬"
 msgstr "Earth Lining"
 
-#: buildPlatform.py:744
+#: buildPlatform.py:745
 msgid "散水"
 msgstr "Drainage"
 
-#: buildPlatform.py:838 buildWall.py:429 operators.py:313
+#: buildPlatform.py:839 buildWall.py:429 operators.py:313
 msgid "请至少选择2根柱子"
 msgstr "Please select at least 2 pillars"
 
-#: buildPlatform.py:865
+#: buildPlatform.py:866
 #, python-format
 msgid "无法生成踏剁，%s，%s不是相邻的柱子"
 msgstr "Cannot generate Step, %s, %s are not adjacent pillars"
 
-#: buildPlatform.py:873
+#: buildPlatform.py:874
 #, python-format
 msgid "该位置已经存在踏跺：%s"
 msgstr "Step already exists at this location: %s"
 
-#: buildPlatform.py:902
+#: buildPlatform.py:903
 msgid "踏跺位置不合理，id="
 msgstr "Step location is invalid, id="
 
-#: buildPlatform.py:907
+#: buildPlatform.py:908
 msgid "添加踏跺："
 msgstr "Adding Step:"
 
-#: buildPlatform.py:928
+#: buildPlatform.py:929
 #, python-format
 msgid "删除踏跺已跳过%s，aca_type错误:%s"
 msgstr "Step deletion skipped %s, aca_type error: %s"
 
-#: buildRoof.py:160
+#: buildRoof.py:161
 msgid "里口木.前后"
 msgstr "Eave Fascia.Front/Back"
 
-#: buildRoof.py:167
+#: buildRoof.py:168
 msgid "里口木.两山"
 msgstr "Eave Fascia.Gable Sides"
 
-#: buildRoof.py:201
+#: buildRoof.py:202
 msgid "檐椽"
 msgstr "Eave Rafter"
 
-#: buildRoof.py:203
+#: buildRoof.py:204
 msgid "脑椽"
 msgstr "Ridge Rafter"
 
-#: buildRoof.py:205
+#: buildRoof.py:206
 msgid "花架椽"
 msgstr "Purlin Rafter"
 
-#: buildRoof.py:207
+#: buildRoof.py:208
 msgid "下花架椽"
 msgstr "Lower Purlin Rafter"
 
-#: buildRoof.py:208
+#: buildRoof.py:209
 msgid "上花架椽"
 msgstr "Upper Purlin Rafter"
 
-#: buildRoof.py:210
+#: buildRoof.py:211
 msgid "中花架椽"
 msgstr "Middle Purlin Rafter"
 
-#: buildRoof.py:250
+#: buildRoof.py:251
 #, python-format
 msgid "前后檐.%d-%s"
 msgstr "Front/Back Eaves.%d-%s"
 
-#: buildRoof.py:276
+#: buildRoof.py:277
 msgid "山花补齐檐椽"
 msgstr "Pediment Eave Rafter Fill"
 
-#: buildRoof.py:344
+#: buildRoof.py:345
 #, python-format
 msgid "檐椽营造失败，屋顶类型无法识别bData.roof_style=%s"
 msgstr ""
 "Failed to build Eave Rafter, roof type cannot be identified "
 "bData.roof_style=%s"
 
-#: buildRoof.py:431
+#: buildRoof.py:432
 msgid "罗锅椽"
 msgstr "Camber Rafter"
 
-#: buildRoof.py:516
+#: buildRoof.py:517
 #, python-format
 msgid "两山.%d-%s"
 msgstr "Gable Sides.%d-%s"
 
-#: buildRoof.py:646 buildRoof.py:866 buildRoof.py:3012
+#: buildRoof.py:647 buildRoof.py:867 buildRoof.py:3013
 msgid "望板"
 msgstr "Sheathing"
 
-#: buildRoof.py:721
+#: buildRoof.py:722
 msgid "山花补齐望板"
 msgstr "Pediment Sheathing Fill"
 
-#: buildRoof.py:769
+#: buildRoof.py:770
 msgid "卷棚望板"
 msgstr "Curved Roof Sheathing"
 
-#: buildRoof.py:794
+#: buildRoof.py:795
 msgid "望板-前后檐"
 msgstr "Sheathing-Front/Back Eaves"
 
-#: buildRoof.py:915
+#: buildRoof.py:916
 msgid "望板-两山"
 msgstr "Sheathing-Gable Sides"
 
-#: buildRoof.py:922
+#: buildRoof.py:923
 msgid "飞椽"
 msgstr "Flying Rafter"
 
-#: buildRoof.py:1056
+#: buildRoof.py:1057
 msgid "飞椽.前后"
 msgstr "Flying Rafter.Front/Back"
 
-#: buildRoof.py:1060
+#: buildRoof.py:1061
 msgid "飞椽.两山"
 msgstr "Flying Rafter.Gable Sides"
 
-#: buildRoof.py:1087
+#: buildRoof.py:1088
 msgid "压飞尾望板.前后"
 msgstr "Flying Rafter Tail Sheathing.Front/Back"
 
-#: buildRoof.py:1092
+#: buildRoof.py:1093
 msgid "压飞尾望板.两山"
 msgstr "Flying Rafter Tail Sheathing.Gable Sides"
 
-#: buildRoof.py:1157
+#: buildRoof.py:1158
 msgid "大连檐.前后"
 msgstr "Flying Rafter Fascia.Front/Back"
 
-#: buildRoof.py:1174
+#: buildRoof.py:1175
 msgid "大连檐.两山"
 msgstr "Flying Rafter Fascia.Gable Sides"
 
-#: buildRoof.py:1233 buildRoof.py:1517
+#: buildRoof.py:1234 buildRoof.py:1518
 msgid "仔角梁"
 msgstr "Secondary Corner Beam"
 
-#: buildRoof.py:1403
+#: buildRoof.py:1404
 #, python-format
 msgid "构造老角梁失败，檐步架只有%s"
 msgstr "Failed to construct Main Corner Beam, Eave Tread only has %s"
 
-#: buildRoof.py:1429 data.py:1047 data.py:1119
+#: buildRoof.py:1430 data.py:1052 data.py:1124
 msgid "老角梁"
 msgstr "Main Corner Beam"
 
-#: buildRoof.py:1444
+#: buildRoof.py:1445
 msgid "由戗"
 msgstr "Hip Rafter"
 
-#: buildRoof.py:1551
+#: buildRoof.py:1552
 msgid "小连檐"
 msgstr "Rafter Fascia"
 
-#: buildRoof.py:1720
+#: buildRoof.py:1721
 msgid "翼角椽定位线"
 msgstr "Corner Rafter Locator Line"
 
-#: buildRoof.py:1793 buildRoof.py:2983
+#: buildRoof.py:1794 buildRoof.py:2984
 msgid "翼角椽"
 msgstr "Corner Rafter"
 
-#: buildRoof.py:2009
+#: buildRoof.py:2010
 msgid "大连檐.翼角"
 msgstr "Flying Rafter Fascia.Eave Corner"
 
-#: buildRoof.py:2161
+#: buildRoof.py:2162
 msgid "翘飞椽定位线"
 msgstr "Corner Flying Rafter Locator Line"
 
-#: buildRoof.py:2680 buildRoof.py:2946
+#: buildRoof.py:2681 buildRoof.py:2947
 msgid "翘飞椽"
 msgstr "Corner Flying Rafter"
 
-#: buildRoof.py:2698 buildRoof.py:2826
+#: buildRoof.py:2699 buildRoof.py:2827
 msgid "翘飞椽望板"
 msgstr "Corner Flying Rafter Sheathing"
 
-#: buildRoof.py:3162 buildRoof.py:3163 buildRoof.py:3701 data.py:1031
+#: buildRoof.py:3163 buildRoof.py:3164 buildRoof.py:3702 data.py:1036
 msgid "山花板"
 msgstr "Pediment"
 
-#: buildRoof.py:3298 buildRoof.py:3299
+#: buildRoof.py:3299 buildRoof.py:3300
 msgid "象眼板"
 msgstr "Step Incline"
 
-#: buildRoof.py:3437
+#: buildRoof.py:3438
 msgid "博缝板曲线"
 msgstr "Bargeboard Curve"
 
-#: buildRoof.py:3475
+#: buildRoof.py:3476
 msgid "雪花钉"
 msgstr "Bargeboard Nail"
 
-#: buildRoof.py:3583 buildRoof.py:3719
+#: buildRoof.py:3584 buildRoof.py:3720
 msgid "曲线拟合"
 msgstr "Curve Fitting"
 
-#: buildRoof.py:3810
+#: buildRoof.py:3811
 msgid "没有足够空间摆放悬鱼"
 msgstr "Not enough space to place Gable Pendant"
 
-#: buildRoof.py:3827 data.py:1267
+#: buildRoof.py:3828 data.py:1272
 msgid "悬鱼"
 msgstr "Gable Pendant"
 
-#: buildRoof.py:3922 buildRoof.py:3923
+#: buildRoof.py:3923 buildRoof.py:3924
 msgid "山墙"
 msgstr "Gable Wall"
 
-#: buildRoof.py:4141
+#: buildRoof.py:4142
 msgid "进深小于3间，已自动禁止廊间举架"
 msgstr ""
 "Depth less than 3 bays, corridor rafter raising has been automatically "
@@ -1260,7 +1053,7 @@ msgstr "Gable Sides"
 msgid "屋瓦."
 msgstr "Roof Tile."
 
-#: buildRooftile.py:1435 data.py:1185
+#: buildRooftile.py:1435 data.py:1190
 msgid "宝顶"
 msgstr "Finial"
 
@@ -1268,7 +1061,7 @@ msgstr "Finial"
 msgid "围脊"
 msgstr "Surrounding Ridge"
 
-#: buildRooftile.py:1638 data.py:1181
+#: buildRooftile.py:1638 data.py:1186
 msgid "合角吻"
 msgstr "Corner Chiwen"
 
@@ -1297,7 +1090,7 @@ msgstr "Curve Deformation"
 msgid "排山勾滴"
 msgstr "Gable Eave Tiles"
 
-#: buildRooftile.py:2045 data.py:1193
+#: buildRooftile.py:2045 data.py:1198
 msgid "套兽"
 msgstr "Corner Beast"
 
@@ -1305,19 +1098,19 @@ msgstr "Corner Beast"
 msgid "跑兽"
 msgstr "Ridge Beast Count"
 
-#: buildRooftile.py:2185 data.py:1165
+#: buildRooftile.py:2185 data.py:1170
 msgid "垂脊兽后"
 msgstr "Hip Ridge Behind Beast"
 
-#: buildRooftile.py:2195 buildRooftile.py:2762 data.py:1189
+#: buildRooftile.py:2195 buildRooftile.py:2762 data.py:1194
 msgid "垂兽"
 msgstr "Hip Beast"
 
-#: buildRooftile.py:2237 buildRooftile.py:2685 data.py:1173
+#: buildRooftile.py:2237 buildRooftile.py:2685 data.py:1178
 msgid "端头盘子"
 msgstr "Ridge End"
 
-#: buildRooftile.py:2264 data.py:1169
+#: buildRooftile.py:2264 data.py:1174
 msgid "垂脊兽前"
 msgstr "Hip Ridge Before Beast"
 
@@ -1377,7 +1170,7 @@ msgstr "Wall"
 msgid "槛窗"
 msgstr "Sill Window"
 
-#: buildWall.py:66 operators.py:508 postproc/buildingSplice.py:558
+#: buildWall.py:66 operators.py:508 postproc/buildingSplice.py:607
 msgid "板门"
 msgstr "Plank Door"
 
@@ -1421,9 +1214,9 @@ msgstr "%s Railing addition skipped, Step already exists at this location"
 msgid "%s缓存对象已失效，已清除: %s"
 msgstr "%scache object is removed : %s"
 
-#: const.py:38 panel.py:80 panel.py:92 panel.py:555 panel.py:596 panel.py:721
-#: panel.py:858 panel.py:1141 panel.py:1190 panel.py:1291 panel.py:1411
-#: panel.py:1525 panel.py:1583
+#: const.py:38 panel.py:80 panel.py:92 panel.py:558 panel.py:599 panel.py:724
+#: panel.py:861 panel.py:1144 panel.py:1193 panel.py:1294 panel.py:1414
+#: panel.py:1528 panel.py:1586
 msgid "ACA筑韵古建"
 msgstr "ACA筑韵古建"
 
@@ -1503,7 +1296,7 @@ msgstr "Balcony Taper"
 msgid "添加腰檐"
 msgstr "Add Mideave"
 
-#: data.py:106 operators.py:1582
+#: data.py:106 operators.py:1580
 msgid "添加栏杆"
 msgstr "Add Railing"
 
@@ -1511,7 +1304,7 @@ msgstr "Add Railing"
 msgid "添加回廊"
 msgstr "Add Loggia"
 
-#: data.py:116 operators.py:1571
+#: data.py:116 operators.py:1569
 msgid "回廊宽度"
 msgstr "Loggia Width"
 
@@ -1551,7 +1344,7 @@ msgstr "Please select the Pavilion style"
 msgid "楼阁设置"
 msgstr "Pavilion Settings"
 
-#: data.py:186 panel.py:674
+#: data.py:186 panel.py:677
 msgid "踏跺宽度"
 msgstr "Step Width"
 
@@ -1629,7 +1422,7 @@ msgstr "Transom Window Height"
 msgid "横披窗（棂心）的高度，输入0则不做横披窗"
 msgstr "Transom Window (Lattice Panel) height, 0 for no Transom Window"
 
-#: data.py:271 panel.py:1117
+#: data.py:271 panel.py:1120
 msgid "板门数量"
 msgstr "Plank Door Count"
 
@@ -1645,7 +1438,7 @@ msgstr "Door Nail Count"
 msgid "门钉的路数，最大9路，取0时不做门钉"
 msgstr "Door Nail rows, max 9, 0 for no Door Nails"
 
-#: data.py:287 panel.py:1103
+#: data.py:287 panel.py:1106
 msgid "隔扇数量"
 msgstr "Partition Count"
 
@@ -1653,7 +1446,7 @@ msgstr "Partition Count"
 msgid "一般做4扇隔扇"
 msgstr "Generally 4 Partition leaves"
 
-#: data.py:293 panel.py:1107
+#: data.py:293 panel.py:1110
 msgid "抹头数量"
 msgstr "Rail Count"
 
@@ -1661,493 +1454,493 @@ msgstr "Rail Count"
 msgid "2~6抹头都可以，根据需要自由设置"
 msgstr "2-6 Rails are acceptable, set freely as needed"
 
-#: data.py:331
+#: data.py:334
 msgid "建筑ID"
 msgstr "Building ID"
 
-#: data.py:334
+#: data.py:337
 msgid "是ACA对象"
 msgstr "Is ACA Object"
 
-#: data.py:338
+#: data.py:341
 msgid "对象类型"
 msgstr "Object Type"
 
-#: data.py:341
+#: data.py:344
 msgid "模板名称"
 msgstr "Template Name"
 
-#: data.py:344
+#: data.py:347
 msgid "组合类型"
 msgstr "Combo Type"
 
-#: data.py:348
+#: data.py:353
 msgid "组合关联对象"
 msgstr "Combo Parent"
 
-#: data.py:351
+#: data.py:356
 msgid "组合关联子对象"
 msgstr "Combo Children"
 
-#: data.py:354
+#: data.py:359
 msgid "根节点位移"
 msgstr "Root Location"
 
-#: data.py:358
+#: data.py:363
 msgid "根节点旋转"
 msgstr "Root Rotation"
 
-#: data.py:362
+#: data.py:367
 msgid "重楼高度"
 msgstr "Floor Height"
 
-#: data.py:366
+#: data.py:371
 msgid "累计重楼的root高度"
 msgstr "Accumulated Height of Floors"
 
-#: data.py:369
+#: data.py:374
 msgid "斗口"
 msgstr "Doukou"
 
-#: data.py:375
+#: data.py:380
 msgid "比例模数(m)，清官式常用0.08(二寸半)、0.096(三寸)等"
 msgstr "Scale modulus (m), Qing official style commonly uses 0.08, 0.096, etc."
 
-#: data.py:380
+#: data.py:385
 msgid "是否显示台基"
 msgstr "Show Platform"
 
-#: data.py:385
+#: data.py:390
 msgid "是否显示柱网"
 msgstr "Show Pillars"
 
-#: data.py:390
+#: data.py:395
 msgid "是否显示墙体"
 msgstr "Show Walls"
 
-#: data.py:395
+#: data.py:400
 msgid "是否显示斗栱"
 msgstr "Show Dougong"
 
-#: data.py:400
+#: data.py:405
 msgid "是否显示梁架"
 msgstr "Show Beam"
 
-#: data.py:405
+#: data.py:410
 msgid "是否显示椽望"
 msgstr "Show Rafter"
 
-#: data.py:410
+#: data.py:415
 msgid "是否显示瓦作"
 msgstr "Show Tiles"
 
-#: data.py:415
+#: data.py:420
 msgid "是否显示平坐"
 msgstr "Show Balcony"
 
-#: data.py:421
+#: data.py:426
 msgid "台基高度"
 msgstr "Platform Height"
 
-#: data.py:425
+#: data.py:430
 msgid "一般为柱高的1/5，或2柱径"
 msgstr "Generally 1/5 of pillar height, or 2 pillar diameters"
 
-#: data.py:428
+#: data.py:433
 msgid "台基下出"
 msgstr "Platform Extension"
 
-#: data.py:432
+#: data.py:437
 msgid "檐柱的2.4倍，或上出檐的3/4~4/5"
 msgstr "2.4 times Eave Pillar Diameter, or 3/4-4/5 of eave extension"
 
-#: data.py:436
+#: data.py:441
 msgid "是否有月台"
 msgstr "Has Terrace"
 
-#: data.py:439
+#: data.py:444
 msgid "踏跺列表"
 msgstr "Step List"
 
-#: data.py:444
+#: data.py:449
 msgid "通面阔"
 msgstr "Total Bay Width"
 
-#: data.py:448
+#: data.py:453
 msgid "通进深"
 msgstr "Total Bay Depth"
 
-#: data.py:452
+#: data.py:457
 msgid "面阔间数"
 msgstr "Bay Width Count"
 
-#: data.py:457
+#: data.py:462
 msgid "必须为奇数，建议最多不超过11间"
 msgstr "Must be odd, suggested max 11 bays"
 
-#: data.py:460
+#: data.py:465
 msgid "明间宽度"
 msgstr "Center Bay Width"
 
-#: data.py:464
+#: data.py:469
 msgid "常取7攒斗栱，且一般柱不越间广（柱高小于明间宽度）"
 msgstr "Generally 7 Dougong sets, pillar height less than Center Bay Width"
 
-#: data.py:467
+#: data.py:472
 msgid "次间宽度"
 msgstr "Secondary Bay Width"
 
-#: data.py:471
+#: data.py:476
 msgid "常取6攒斗栱，且一般柱不越间广（柱高小于明间宽度）"
 msgstr "Generally 6 Dougong sets, pillar height less than Center Bay Width"
 
-#: data.py:474
+#: data.py:479
 msgid "梢间宽度"
 msgstr "End Bay Width"
 
-#: data.py:478
+#: data.py:483
 msgid "可以与次间宽度相同"
 msgstr "Can be same as Secondary Bay Width"
 
-#: data.py:481
+#: data.py:486
 msgid "尽间宽度"
 msgstr "Outermost Bay Width"
 
-#: data.py:485
+#: data.py:490
 msgid "如果做四面廊，一般取2攒斗栱"
 msgstr "For surrounding corridor, generally 2 Dougong sets"
 
-#: data.py:488
+#: data.py:493
 msgid "进深间数"
 msgstr "Bay Depth Count"
 
-#: data.py:492
+#: data.py:497
 msgid "根据通进深的需要，以及是否做前后廊，可以为偶数"
 msgstr "Based on Total Bay Depth and front/back corridor, can be even"
 
-#: data.py:495
+#: data.py:500
 msgid "明间深度"
 msgstr "Center Bay Depth"
 
-#: data.py:499
+#: data.py:504
 msgid "明间深度，需综合考虑步架进行设计"
 msgstr "Center Bay Depth, design considering Tread"
 
-#: data.py:502
+#: data.py:507
 msgid "次间深度"
 msgstr "Secondary Bay Depth"
 
-#: data.py:506
+#: data.py:511
 msgid "次间深度，需综合考虑步架进行设计"
 msgstr "Secondary Bay Depth, design considering Tread"
 
-#: data.py:509
+#: data.py:514
 msgid "梢间深度"
 msgstr "End Bay Depth"
 
-#: data.py:513
+#: data.py:518
 msgid "梢间深度，需综合考虑步架进行设计"
 msgstr "End Bay Depth, design considering Tread"
 
-#: data.py:518
+#: data.py:523
 msgid "保存的柱网列表"
 msgstr "Saved Pillar Network List"
 
-#: data.py:521
+#: data.py:526
 msgid "檐柱高"
 msgstr "Eave Pillar Height"
 
-#: data.py:526
+#: data.py:531
 msgid "有斗拱的取57-60斗口，无斗拱的取面阔的8/10"
 msgstr "With Dougong: 57-60 Doukou, without: 8/10 of Bay Width"
 
-#: data.py:529
+#: data.py:534
 msgid "檐柱径"
 msgstr "Eave Pillar Diameter"
 
-#: data.py:535
+#: data.py:540
 msgid "有斗拱的取6斗口，无斗拱的取1/10柱高"
 msgstr "With Dougong: 6 Doukou, without: 1/10 of pillar height"
 
-#: data.py:539
+#: data.py:544
 msgid "双重额枋"
 msgstr "Double Architrave"
 
-#: data.py:541
+#: data.py:546
 msgid "同时使用大额枋、由额垫板、小额枋的三件套连接两根柱"
 msgstr ""
 "Use Major Architrave, Architrave Board, Minor Architrave together to connect "
 "two pillars"
 
-#: data.py:544
+#: data.py:549
 msgid "插柱深度"
 msgstr "Intercalary Pillar Depth"
 
-#: data.py:548
+#: data.py:553
 msgid "楼阁上层柱体插入下层的深度"
 msgstr "Depth of upper floor pillar inserted into lower floor"
 
-#: data.py:554
+#: data.py:559
 msgid "栏杆列表"
 msgstr "Railing List"
 
-#: data.py:557
+#: data.py:562
 msgid "板门列表"
 msgstr "Plank Door List"
 
-#: data.py:560
+#: data.py:565
 msgid "墙体列表"
 msgstr "Wall List"
 
-#: data.py:563
+#: data.py:568
 msgid "窗户列表"
 msgstr "Window List"
 
-#: data.py:566
+#: data.py:571
 msgid "隔扇列表"
 msgstr "Partition List"
 
-#: data.py:569
+#: data.py:574
 msgid "彩画样式"
 msgstr "Polychrome Style"
 
-#: data.py:570
+#: data.py:575
 msgid "可以切换清和玺等彩画样式"
 msgstr "Can switch between He'xi Polychrome and other styles"
 
-#: data.py:573
+#: data.py:578
 msgid "清-和玺彩画"
 msgstr "Qing-He'xi Polychrome"
 
-#: data.py:574
+#: data.py:579
 msgid "酱油色"
 msgstr "Dark Brown"
 
-#: data.py:575
+#: data.py:580
 msgid "白模"
 msgstr "White Model"
 
-#: data.py:576
+#: data.py:581
 msgid "红漆无彩画"
 msgstr "Red Paint No Polychrome"
 
-#: data.py:583
+#: data.py:588
 msgid "使用平坐栏杆"
 msgstr "Use Balcony Railing"
 
-#: data.py:585
+#: data.py:590
 msgid "自动添加围绕平坐的连续栏杆"
 msgstr "Automatically add continuous railing around Balcony"
 
-#: data.py:591
+#: data.py:596
 msgid "使用斗栱"
 msgstr "Use Dougong"
 
-#: data.py:593
+#: data.py:598
 msgid "小式建筑可以不使用斗栱，大梁直接坐在柱头"
 msgstr ""
 "Small-style buildings can omit Dougong, main beam sits directly on pillar top"
 
-#: data.py:597
+#: data.py:602
 msgid "使用平板枋"
 msgstr "Use Dougong Plate"
 
-#: data.py:599
+#: data.py:604
 msgid "在柱头和斗栱之间的一层垫板，明清式建筑一般都会使用"
 msgstr ""
 "A board between pillar top and Dougong, commonly used in Ming-Qing style"
 
-#: data.py:602 panel.py:1254
+#: data.py:607 panel.py:1257
 msgid "斗栱类型"
 msgstr "Dougong Style"
 
-#: data.py:603
+#: data.py:608
 msgid "根据建筑等级的不同，斗栱有严格的限制"
 msgstr "Dougong has strict restrictions based on building grade"
 
-#: data.py:610
+#: data.py:615
 msgid "斗栱挑檐"
 msgstr "Dougong Projection"
 
-#: data.py:612
+#: data.py:617
 msgid "斗栱出跳由斗栱模板预先定义，不可修改"
 msgstr "Dougong projection is predefined by template, cannot be modified"
 
-#: data.py:617
+#: data.py:622
 msgid "斗栱高度"
 msgstr "Dougong Height"
 
-#: data.py:622
+#: data.py:627
 msgid "斗栱缩放"
 msgstr "Dougong Scale"
 
-#: data.py:627
+#: data.py:632
 msgid "斗口放大"
 msgstr "Doukou Scale"
 
-#: data.py:628
+#: data.py:633
 msgid "为了模仿唐宋建筑风格，可以放大斗栱"
 msgstr "Scale of Dougong size, to imitate Tang-Song dynasty style"
 
-#: data.py:636 panel.py:1273
+#: data.py:641 panel.py:1276
 msgid "斗栱间距"
 msgstr "Dougong Spacing"
 
-#: data.py:637
+#: data.py:642
 msgid "一般取11斗口"
 msgstr "Generally 11 Doukou"
 
-#: data.py:644
+#: data.py:649
 msgid "斗栱与大梁连做"
 msgstr "Dougong Integrated with Main Beam"
 
-#: data.py:645
+#: data.py:650
 msgid "斗栱中已经包含大梁，则不再生成大梁"
 msgstr "If Dougong includes main beam, main beam will not be generated"
 
-#: data.py:651
+#: data.py:656
 msgid "屋顶类型"
 msgstr "Roof Style"
 
-#: data.py:655
+#: data.py:660
 msgid "庑殿顶"
 msgstr "Hip Roof"
 
-#: data.py:656
+#: data.py:661
 msgid "歇山顶"
 msgstr "Hip-and-Gable Roof"
 
-#: data.py:657
+#: data.py:662
 msgid "悬山顶"
 msgstr "Overhanging Gable Roof"
 
-#: data.py:658
+#: data.py:663
 msgid "硬山顶"
 msgstr "Flush Gable Roof"
 
-#: data.py:659
+#: data.py:664
 msgid "盝顶"
 msgstr "Truncated-Hip Roof"
 
-#: data.py:660
+#: data.py:665
 msgid "悬山卷棚顶"
 msgstr "Overhanging Gable Curved Roof"
 
-#: data.py:661
+#: data.py:666
 msgid "硬山卷棚顶"
 msgstr "Flush Gable Curved Roof"
 
-#: data.py:662
+#: data.py:667
 msgid "歇山卷棚顶"
 msgstr "Hip-and-Gable Curved Roof"
 
-#: data.py:663
+#: data.py:668
 msgid "平坐"
 msgstr "Balcony"
 
-#: data.py:667
+#: data.py:672
 msgid "请选择一种屋顶样式"
 msgstr "Select Roof Style"
 
-#: data.py:671
+#: data.py:676
 msgid "使用重檐"
 msgstr "Use Double Eave"
 
-#: data.py:673
+#: data.py:678
 msgid "使用重檐形式的屋顶"
 msgstr "Use double eave style roof"
 
-#: data.py:677
+#: data.py:682
 msgid "做廊步架"
 msgstr "Use Hallway"
 
-#: data.py:679
+#: data.py:684
 msgid "在前后廊和周围廊做法时，升高金柱到下金桁高度"
 msgstr ""
 "For front/back or surrounding corridor, raise Gold Pillar to lower Inter "
 "Purlin height"
 
-#: data.py:682 panel.py:1348
+#: data.py:687 panel.py:1351
 msgid "步架数量"
 msgstr "Rafter Count"
 
-#: data.py:686
+#: data.py:691
 msgid "以通进深除以22斗口来估算，过大过小会有很多潜在问题"
 msgstr ""
 "Estimated by Total Bay Depth / 22 Doukou, too large or small may cause issues"
 
-#: data.py:690 panel.py:1474
+#: data.py:695 panel.py:1477
 msgid "使用飞椽"
 msgstr "Flying Rafter"
 
-#: data.py:692
+#: data.py:697
 msgid "小式的硬山、悬山可以不做飞椽，但四坡面必须使用飞椽做翼角"
 msgstr ""
 "Small-style Flush/Overhanging Gable can omit Flying Rafter, but 4-slope roof "
 "must use for Eave Corner"
 
-#: data.py:696
+#: data.py:701
 msgid "添加望板"
 msgstr "Add Sheathing"
 
-#: data.py:698
+#: data.py:703
 msgid "可以不做望板，更直观的查看屋顶结构"
 msgstr "Can omit Sheathing for clearer view of roof structure"
 
-#: data.py:701
+#: data.py:706
 msgid "起翘(椽径倍数)"
 msgstr "Eave Lift (Rafter Diameter Multiple)"
 
-#: data.py:705
+#: data.py:710
 msgid "常做4椽起翘，也可以视情况适当增加"
 msgstr "Generally 4 Rafter Diameter Lift, can increase as needed"
 
-#: data.py:708
+#: data.py:713
 msgid "出冲(椽径倍数)"
 msgstr "Eave Projection (Rafter Diameter Multiple)"
 
-#: data.py:712
+#: data.py:717
 msgid "常做3椽出冲，也可以视情况适当增加"
 msgstr "Generally 3 Rafter Diameter Projection, can increase as needed"
 
-#: data.py:715
+#: data.py:720
 msgid "使用撇"
 msgstr "Use Bevel Treatment"
 
-#: data.py:718
+#: data.py:723
 msgid "翼角翘飞椽可以选择是否做官式的撇向做法，起翘夸张的非官式做法建议关闭"
 msgstr ""
 "Corner Flying Rafter can use official Bevel Treatment style, disable for "
 "exaggerated non-official style"
 
-#: data.py:721
+#: data.py:726
 msgid "生起(椽径倍数)"
 msgstr "Column Rise (Rafter Diameter Multiple)"
 
-#: data.py:726
+#: data.py:731
 msgid "梁头位置"
 msgstr "Beam End Position"
 
-#: data.py:732
+#: data.py:737
 msgid "老梁头压挑檐桁的尺度，建议在0.5左右，可根据起翘形态适当调整"
 msgstr ""
 "Main Corner Beam overlap on Eave Purlin, suggested 0.5, adjust based on Eave "
 "Lift"
 
-#: data.py:735
+#: data.py:740
 msgid "推山系数"
 msgstr "Ridge Push Factor"
 
-#: data.py:741
+#: data.py:746
 msgid "庑殿顶两山坡度的调整系数，标准值为0.9，设置为1.0即不做推山"
 msgstr ""
 "Hip Roof gable slope adjustment factor, standard 0.9, 1.0 for no Ridge Push"
 
-#: data.py:744
+#: data.py:749
 msgid "收山尺寸"
 msgstr "Gable Setback Size"
 
-#: data.py:750
+#: data.py:755
 msgid ""
 "歇山顶的山花板从檐檩中向内移动的距离(米)，一般为1檩径(4斗口)，最大不超过檐步"
 "架"
@@ -2155,382 +1948,382 @@ msgstr ""
 "Pediment inward movement from eave purlin (meters), generally 1 purlin "
 "diameter (4 Doukou), max not exceeding Eave Tread"
 
-#: data.py:753 panel.py:1380
+#: data.py:758 panel.py:1383
 msgid "盝顶檐步架宽"
 msgstr "Truncated-Hip Tread"
 
-#: data.py:759
+#: data.py:764
 msgid "盝顶檐步架宽度，用于重檐时，请设置为上下层面阔/进深收分的距离"
 msgstr ""
 "Truncated-Hip Eave Tread Span, for Double Eave set as upper/lower floor Bay "
 "Width/Depth taper distance"
 
-#: data.py:762 data.py:902
+#: data.py:767 data.py:907
 msgid "举折系数"
 msgstr "Roof Slope Factor"
 
-#: data.py:765
+#: data.py:770
 msgid "   举折系数：默认"
 msgstr "   Roof Slope: Default"
 
-#: data.py:765
+#: data.py:770
 msgid "[0.5,0.7,0.8,0.9]"
 msgstr "[0.5,0.7,0.8,0.9]"
 
-#: data.py:766
+#: data.py:771
 msgid "   举折系数：陡峭"
 msgstr "   Roof Slope: Steep"
 
-#: data.py:766
+#: data.py:771
 msgid "[0.5,1,1.5,2]，慎用，一般用于亭子等建筑"
 msgstr "[0.5,1,1.5,2], use with caution, generally for pavilions"
 
-#: data.py:767
+#: data.py:772
 msgid "   举折系数：平缓"
 msgstr "   Roof Slope: Gentle"
 
-#: data.py:767
+#: data.py:772
 msgid "[0.5,0.65,0.75,0.9]"
 msgstr "[0.5,0.65,0.75,0.9]"
 
-#: data.py:768
+#: data.py:773
 msgid "   举折系数：按屋架高度推算"
 msgstr "   Roof Slope: Calculate from Roof Height"
 
-#: data.py:768
+#: data.py:773
 msgid "根据输入屋架高度，进行举折计算"
 msgstr "Calculate Roof Slope based on input Roof Frame Height"
 
-#: data.py:770
+#: data.py:775
 msgid "决定了屋面坡度的曲率"
 msgstr "Determines the curvature of roof slope"
 
-#: data.py:774
+#: data.py:779
 msgid "屋架高度"
 msgstr "Roof Frame Height"
 
-#: data.py:780
+#: data.py:785
 msgid "从正心桁到脊桁的垂直高度"
 msgstr "Vertical height from Central Purlin to Ridge Purlin"
 
-#: data.py:783
+#: data.py:788
 msgid "翼角起翘参考点"
 msgstr "Eave Corner Lift Reference Point"
 
-#: data.py:791
+#: data.py:796
 msgid "瓦作缩放"
 msgstr "Tile Scale"
 
-#: data.py:795
+#: data.py:800
 msgid "放大或缩小瓦作的比例，默认1.0"
 msgstr "Scale of Tiles (0.5~2.0)"
 
-#: data.py:799
+#: data.py:804
 msgid "瓦面颜色"
 msgstr "Tile Color"
 
-#: data.py:802 data.py:813
+#: data.py:807 data.py:818
 msgid "黄琉璃"
 msgstr "Yellow Glazed"
 
-#: data.py:803 data.py:814
+#: data.py:808 data.py:819
 msgid "绿琉璃"
 msgstr "Green Glazed"
 
-#: data.py:804 data.py:815
+#: data.py:809 data.py:820
 msgid "灰琉璃"
 msgstr "Gray Glazed"
 
-#: data.py:805 data.py:816
+#: data.py:810 data.py:821
 msgid "蓝琉璃"
 msgstr "Blue Glazed"
 
-#: data.py:806 data.py:817
+#: data.py:811 data.py:822
 msgid "紫琉璃"
 msgstr "Purple Glazed"
 
-#: data.py:810
+#: data.py:815
 msgid "剪边颜色"
 msgstr "Border Tiling Color"
 
-#: data.py:821
+#: data.py:826
 msgid "瓦垄宽度"
 msgstr "Tile Roll Width"
 
-#: data.py:827
+#: data.py:832
 msgid "瓦垄实际宽度"
 msgstr "Actual Tile Roll Width"
 
-#: data.py:831
+#: data.py:836
 msgid "瓦片长度"
 msgstr "Tile Length"
 
-#: data.py:839
+#: data.py:844
 msgid "跑兽数量"
 msgstr "Ridge Beast Count"
 
-#: data.py:844
+#: data.py:849
 msgid "包括骑鸡仙人的数量"
 msgstr "Including Immortals"
 
-#: data.py:850
+#: data.py:855
 msgid "是否做四面墙"
 msgstr "Create Four Walls"
 
-#: data.py:851
+#: data.py:856
 msgid "同时生成四面合围的墙体，转角处将做45度拼接"
 msgstr "Generate four surrounding walls, 45 degree splicing at corners"
 
-#: data.py:854
+#: data.py:859
 msgid "庭院面阔"
 msgstr "Yard Width"
 
-#: data.py:858
+#: data.py:863
 msgid "围墙的长度"
 msgstr "Wall length"
 
-#: data.py:862
+#: data.py:867
 msgid "庭院进深"
 msgstr "Yard Depth"
 
-#: data.py:866
+#: data.py:871
 msgid "仅在四面合围墙体时设置"
 msgstr "Only set when creating four surrounding walls"
 
-#: data.py:870 panel.py:1645
+#: data.py:875 panel.py:1648
 msgid "院墙高度"
 msgstr "Yard Wall Height"
 
-#: data.py:874
+#: data.py:879
 msgid "院墙高度，不含帽瓦"
 msgstr "Yard Wall height, excluding Tile Cap"
 
-#: data.py:878 panel.py:1650
+#: data.py:883 panel.py:1653
 msgid "院墙厚度"
 msgstr "Yard Wall Depth"
 
-#: data.py:882
+#: data.py:887
 msgid "院墙厚度，不含帽瓦"
 msgstr "Depth of Wall (No Cap)"
 
-#: data.py:886
+#: data.py:891
 msgid "院墙帽瓦斜率"
 msgstr "Yard Wall Tile Cap Slope"
 
-#: data.py:891
+#: data.py:896
 msgid "帽瓦斜率，一般可维持30度"
 msgstr "Tile Cap slope, generally 30 degrees"
 
-#: data.py:897
+#: data.py:902
 msgid "回廊标识"
 msgstr "Loggia Sign"
 
-#: data.py:908
+#: data.py:913
 msgid "举折系数，默认0.1，适当调大可以获得更加明显的瓦面弧度"
 msgstr ""
 "Roof Slope Factor, default 0.1, increase for more pronounced tile curvature"
 
-#: data.py:913
+#: data.py:918
 msgid "后处理列表"
 msgstr "Post-processing List"
 
-#: data.py:922
+#: data.py:927
 msgid "版本号"
 msgstr "Version"
 
-#: data.py:927
+#: data.py:932
 msgid "UVgrid"
 msgstr "UVgrid"
 
-#: data.py:931
+#: data.py:936
 msgid "木材材质"
 msgstr "Mat Wood"
 
-#: data.py:935
+#: data.py:940
 msgid "石材材质"
 msgstr "Mat Rock"
 
-#: data.py:939
+#: data.py:944
 msgid "石头材质"
 msgstr "Mat Stone"
 
-#: data.py:943
+#: data.py:948
 msgid "漆.通用"
 msgstr "Mat Oilpaint"
 
-#: data.py:947
+#: data.py:952
 msgid "漆.金"
 msgstr "Mat Gold"
 
-#: data.py:951
+#: data.py:956
 msgid "漆.绿"
 msgstr "Mat Green"
 
-#: data.py:959
+#: data.py:964
 msgid "条砖竖铺"
 msgstr "Mat Brick 2"
 
-#: data.py:963
+#: data.py:968
 msgid "条砖横铺"
 msgstr "Mat Brick 3"
 
-#: data.py:967
+#: data.py:972
 msgid "墙体抹灰"
 msgstr "Mat Dust Wall"
 
-#: data.py:971
+#: data.py:976
 msgid "梁枋彩画.大额枋"
 msgstr "Mat Paint Beam Big"
 
-#: data.py:975
+#: data.py:980
 msgid "梁枋彩画.小额枋"
 msgstr "Mat Paint Beam Small"
 
-#: data.py:979
+#: data.py:984
 msgid "柱头贴图"
 msgstr "Mat Paint Pillarhead"
 
-#: data.py:983
+#: data.py:988
 msgid "平板枋.行龙"
 msgstr "Mat Paint Walkdragon"
 
-#: data.py:987
+#: data.py:992
 msgid "垫板.公母草"
 msgstr "Mat Paint Grasscouple"
 
-#: data.py:991 data.py:995
+#: data.py:996 data.py:1000
 msgid "栱垫板"
 msgstr "栱垫板"
 
-#: data.py:999
+#: data.py:1004
 msgid "檐椽贴图"
 msgstr "Mat Paint Rafter"
 
-#: data.py:1003
+#: data.py:1008
 msgid "飞椽贴图"
 msgstr "Mat Paint Fly Rafter"
 
-#: data.py:1007
+#: data.py:1012
 msgid "望板着色"
 msgstr "Mat Paint Wangban"
 
-#: data.py:1011
+#: data.py:1016
 msgid "工王云"
 msgstr "Mat Paint Cloud"
 
-#: data.py:1015
+#: data.py:1020
 msgid "端头坐龙"
 msgstr "Mat Paint Tuanend"
 
-#: data.py:1019
+#: data.py:1024
 msgid "子角梁"
 msgstr "Mat Paint CCB"
 
-#: data.py:1027
+#: data.py:1032
 msgid "绦环板"
 msgstr "Mat Paint Doorring"
 
-#: data.py:1035
+#: data.py:1040
 msgid "三交六椀隔心"
 msgstr "Mat Paint Geshanxin"
 
-#: data.py:1039
+#: data.py:1044
 msgid "万字锦棂心"
 msgstr "Mat Geshanxin Wan"
 
-#: data.py:1055
+#: data.py:1060
 msgid "斗栱"
 msgstr "Mat Dougong"
 
-#: data.py:1059
+#: data.py:1064
 msgid "挂檐板"
 msgstr "Mat Guayanban"
 
-#: data.py:1065
+#: data.py:1070
 msgid "柱样式"
 msgstr "Pillar Source"
 
-#: data.py:1069
+#: data.py:1074
 msgid "垂花柱样式"
 msgstr "Hanging Pillar Source"
 
-#: data.py:1073
+#: data.py:1078
 msgid "柱础样式"
 msgstr "Pillar Base Source"
 
-#: data.py:1087
+#: data.py:1092
 msgid "补间斗栱-异色"
 msgstr "Inter Dougong-Alt Color"
 
-#: data.py:1095
+#: data.py:1100
 msgid "平坐柱头斗栱"
 msgstr "Column Dougong Podium"
 
-#: data.py:1099
+#: data.py:1104
 msgid "平坐转角斗栱"
 msgstr "Corner Dougong Podium"
 
-#: data.py:1103
+#: data.py:1108
 msgid "平坐补间斗栱"
 msgstr "Inter Dougong Podium"
 
-#: data.py:1107
+#: data.py:1112
 msgid "平坐补间斗栱-异色"
 msgstr "Inter Dougong Podium-Alt Color"
 
-#: data.py:1161
+#: data.py:1166
 msgid "正脊筒"
 msgstr "Main Ridge Tube"
 
-#: data.py:1199
+#: data.py:1204
 msgid "仙人"
 msgstr "Immortals"
 
-#: data.py:1203
+#: data.py:1208
 msgid "龙"
 msgstr "Dragon"
 
-#: data.py:1207
+#: data.py:1212
 msgid "凤"
 msgstr "Phoenix"
 
-#: data.py:1211
+#: data.py:1216
 msgid "狮子"
 msgstr "Lion"
 
-#: data.py:1215
+#: data.py:1220
 msgid "海马"
 msgstr "Sea Horse"
 
-#: data.py:1219
+#: data.py:1224
 msgid "天马"
 msgstr "Celestial Horse"
 
-#: data.py:1223
+#: data.py:1228
 msgid "狎鱼"
 msgstr "Xiayu"
 
-#: data.py:1227
+#: data.py:1232
 msgid "狻猊"
 msgstr "Suanni"
 
-#: data.py:1231
+#: data.py:1236
 msgid "獬豸"
 msgstr "Xiezhi"
 
-#: data.py:1235
+#: data.py:1240
 msgid "斗牛"
 msgstr "Douniu"
 
-#: data.py:1239
+#: data.py:1244
 msgid "行什"
 msgstr "Hangshi"
 
-#: data.py:1259
+#: data.py:1264
 msgid "栏杆望柱"
 msgstr "Railing Pillar"
 
-#: data.py:1263
+#: data.py:1268
 msgid "栏杆净瓶"
 msgstr "Railing Vase"
 
@@ -2559,7 +2352,7 @@ msgstr "Cannot get %s dataset from railing_list"
 msgid "隔扇数量必须为偶数"
 msgstr "Partition Count must be even number ( 2 , 4 , 6 )"
 
-#: data_callback.py:574 data_callback.py:594
+#: data_callback.py:554 data_callback.py:574
 #, python-format
 msgid "无法显示缩略图 %s"
 msgstr "Cannot display thumbnail %s"
@@ -2649,7 +2442,7 @@ msgstr "Note: Pillar network data will be regenerated."
 msgid "所有额枋、槛墙、槛窗、隔扇都会被删除！"
 msgstr "All Architrave, Sill Wall, Sill Window, Partition will be deleted!"
 
-#: operators.py:233 panel.py:840
+#: operators.py:233 panel.py:843
 msgid "垂花柱"
 msgstr "Pendant Pillar"
 
@@ -2661,7 +2454,7 @@ msgstr "Set Pendant Pillar (select 1 or more pillars first)"
 msgid "已设置垂花柱"
 msgstr "Pendant Pillar has been set"
 
-#: operators.py:254 panel.py:824
+#: operators.py:254 panel.py:827
 msgid "减柱"
 msgstr "Pillar Reduction"
 
@@ -2673,7 +2466,7 @@ msgstr "Delete pillars (select 1 or more pillars first)"
 msgid "已删除柱子"
 msgstr "Pillars have been deleted"
 
-#: operators.py:298 panel.py:663
+#: operators.py:298 panel.py:666
 msgid "添加踏跺"
 msgstr "Add Step"
 
@@ -2685,7 +2478,7 @@ msgstr "Add Step between pillars (select 2 or more pillars first)"
 msgid "已添加踏跺"
 msgstr "Step has been added"
 
-#: operators.py:330 panel.py:667
+#: operators.py:330 panel.py:670
 msgid "删除踏跺"
 msgstr "Delete Step"
 
@@ -2745,7 +2538,7 @@ msgstr "Add Sill Window between pillars (select 2 or more pillars first)"
 msgid "已添加槛窗"
 msgstr "Sill Window has been added"
 
-#: operators.py:454 panel.py:984
+#: operators.py:454 panel.py:987
 msgid "删除"
 msgstr "Delete"
 
@@ -3000,11 +2793,11 @@ msgstr "Delete Template"
 msgid "添加剖视图"
 msgstr "Add Section View"
 
-#: operators.py:1354 operators.py:1714
+#: operators.py:1354 operators.py:1711
 msgid "剖视方案"
 msgstr "Section View"
 
-#: operators.py:1373 panel.py:702
+#: operators.py:1373 panel.py:705
 msgid "删除月台"
 msgstr "Delete Terrace"
 
@@ -3017,7 +2810,7 @@ msgstr "Delete Terrace (select Terrace first)"
 msgid "月台删除(%.1f秒)"
 msgstr "Terrace deleted (%.1f seconds)"
 
-#: operators.py:1400 panel.py:691
+#: operators.py:1400 panel.py:694
 msgid "添加月台"
 msgstr "Add Terrace"
 
@@ -3025,104 +2818,108 @@ msgstr "Add Terrace"
 msgid "添加月台（请先选择台基）"
 msgstr "Add Terrace (select Platform first)"
 
-#: operators.py:1419
+#: operators.py:1417
 #, python-format
 msgid "月台添加(%.1f秒)"
 msgstr "Terrace added (%.1f seconds)"
 
-#: operators.py:1427 panel.py:360
+#: operators.py:1425 panel.py:360
 msgid "添加楼阁"
 msgstr "Add Pavilion"
 
-#: operators.py:1429
+#: operators.py:1427
 msgid "基于一个单体建筑，向上垒叠一层或多层楼阁"
 msgstr "Stack one or more floors on top of a single building"
 
-#: operators.py:1556
+#: operators.py:1554
 #, python-format
 msgid "添加重楼完成 | 运行时间【%.1f秒】"
 msgstr "Multi-story building added | Runtime [%.1f seconds]"
 
-#: operators.py:1565 panel.py:368
+#: operators.py:1563 panel.py:368
 msgid "添加周围廊"
 msgstr "Add Loggia"
 
-#: operators.py:1567
+#: operators.py:1565
 msgid "基于当前单体建筑的柱网，快速添加一圈周围廊"
 msgstr "Quickly add a surrounding loggia based on current pillar network"
 
-#: operators.py:1575
+#: operators.py:1573
 msgid "回廊类型"
 msgstr "Loggia Type"
 
-#: operators.py:1577
+#: operators.py:1575
 msgid "周围廊"
 msgstr "Surrounding Loggia"
 
-#: operators.py:1578
+#: operators.py:1576
 msgid "前后廊"
 msgstr "Front/Back Loggia"
 
-#: operators.py:1636
+#: operators.py:1633
 #, python-format
 msgid "添加回廊完成 | 运行时间【%.1f秒】"
 msgstr "Loggia added | Runtime [%.1f seconds]"
 
-#: operators.py:1645 panel.py:380
+#: operators.py:1642 panel.py:380
 msgid "拼接建筑"
 msgstr "Add Splice"
 
-#: operators.py:1647
+#: operators.py:1644
 msgid ""
 "将多个建筑重叠的瓦面、柱网等进行裁剪拼接，请将抱厦做为活动的选择项(最后选择)"
 msgstr ""
 "Clip and splice overlapping tiles/pillars. Select annex last (as active "
 "object)"
 
-#: operators.py:1654
+#: operators.py:1651
 msgid "拼接建筑：分析中..."
 msgstr "Splicing building: Analyzing..."
 
-#: operators.py:1671
+#: operators.py:1668
 msgid "不止两个建筑"
 msgstr "More than two buildings"
 
-#: operators.py:1682
+#: operators.py:1679
 msgid "请选择需要组合的2个建筑"
 msgstr "Please select 2 buildings to combine"
 
-#: operators.py:1697
+#: operators.py:1694
 #, python-format
 msgid "拼接建筑完成 | 运行时间【%.1f秒】"
 msgstr "Building splicing complete | Runtime [%.1f seconds]"
 
-#: operators.py:1708 operators.py:1710
+#: operators.py:1705 operators.py:1707
 msgid "回廊延伸"
 msgstr "Loggia Extension"
 
-#: operators.py:1731
+#: operators.py:1728
 #, python-format
 msgid "建筑拼接完成 | 运行时间【%.1f秒】"
 msgstr "Building splicing complete | Runtime [%.1f seconds]"
 
-#: operators.py:1740 panel.py:388
+#: operators.py:1737 panel.py:387
 msgid "组合建筑"
 msgstr "Add Combo"
 
-#: operators.py:1742
+#: operators.py:1739
 msgid "将多个单体建筑组合，可以保存在一个模板中，并可以一同更新"
 msgstr ""
 "Combine multiple single buildings, can be saved in one template and updated "
 "together"
 
-#: operators.py:1765
-msgid "建筑集成失败，未找到多个待集成的建筑"
-msgstr "Building combine failed, multiple buildings to combine not found"
-
-#: operators.py:1777
+#: operators.py:1757 operators.py:1795
 #, python-format
 msgid "建筑集成完成 | 运行时间【%.1f秒】"
 msgstr "Building combine complete | Runtime [%.1f seconds]"
+
+#: operators.py:1761
+msgid "解除组合失败"
+msgstr "Split Combo Failed"
+
+#: operators.py:1783
+msgid "当前只选择了一个建筑，请选择需要组合的多个建筑"
+msgstr "Please select 2 buildings to combine"
 
 #: panel.py:34
 msgid "是否使用倒角"
@@ -3159,7 +2956,7 @@ msgstr "Download latest Blender version"
 msgid "欢迎使用ACA筑韵古建插件"
 msgstr "Welcome to ACA Builder"
 
-#: panel.py:134 template.py:30
+#: panel.py:134 template/template.py:30
 msgid "请设置acaAssets.blend文件的路径:"
 msgstr "Please set acaAssets.blend path:"
 
@@ -3223,145 +3020,361 @@ msgstr "Sec-B"
 msgid "透视C"
 msgstr "Sec-C"
 
-#: panel.py:440
+#: panel.py:387
+msgid "解除组合"
+msgstr "Split Combo"
+
+#: panel.py:443
 msgid "回廊"
 msgstr "Loggia"
 
-#: panel.py:556
+#: panel.py:559
 msgid "屋身参数"
 msgstr "Room Properties"
 
-#: panel.py:572 panel.py:1158 panel.py:1609
+#: panel.py:575 panel.py:1161 panel.py:1612
 msgid "没有设置项"
 msgstr "No settings"
 
-#: panel.py:574 panel.py:1160 panel.py:1611
+#: panel.py:577 panel.py:1163 panel.py:1614
 msgid "请先选择一个或多个建筑对象"
 msgstr "Please select one or more building objects first"
 
-#: panel.py:619
+#: panel.py:622
 msgid "台基属性"
 msgstr "Platform Properties"
 
-#: panel.py:735
+#: panel.py:738
 msgid "柱网属性"
 msgstr "Pillar Properties"
 
-#: panel.py:848
+#: panel.py:851
 msgid "重设"
 msgstr "Reset"
 
-#: panel.py:873
+#: panel.py:876
 msgid "装修属性"
 msgstr "Wall Properties"
 
-#: panel.py:920
+#: panel.py:923
 msgid "使用小额枋"
 msgstr "Use Minor Architrave"
 
-#: panel.py:933
+#: panel.py:936
 msgid "板  门"
 msgstr "Plank Door"
 
-#: panel.py:959
+#: panel.py:962
 msgid "墙  体"
 msgstr "Solid Wall"
 
-#: panel.py:972
+#: panel.py:975
 msgid "栏  杆"
 msgstr "Hand Railing"
 
-#: panel.py:976
+#: panel.py:979
 msgid "坐  凳"
 msgstr "Railing Bench"
 
-#: panel.py:1129
+#: panel.py:1132
 msgid "开口比例"
 msgstr "Railing Gap Ratio"
 
-#: panel.py:1142
+#: panel.py:1145
 msgid "屋顶参数"
 msgstr "Roof Properties"
 
-#: panel.py:1178
+#: panel.py:1181
 msgid "更新屋顶"
 msgstr "Update Roof"
 
-#: panel.py:1205
+#: panel.py:1208
 msgid "斗栱属性"
 msgstr "Dougong Properties"
 
-#: panel.py:1258
+#: panel.py:1261
 msgid "斗栱放大"
 msgstr "Dougong Scale"
 
-#: panel.py:1262
+#: panel.py:1265
 msgid "斗栱出跳"
 msgstr "Dougong Projection"
 
-#: panel.py:1306
+#: panel.py:1309
 msgid "梁架属性"
 msgstr "Beam Properties"
 
-#: panel.py:1359
+#: panel.py:1362
 msgid "廊间举架做法"
 msgstr "Corridor Rafter Raising Style"
 
-#: panel.py:1369
+#: panel.py:1372
 msgid "庑殿推山系数"
 msgstr "Hip Roof Ridge Push"
 
-#: panel.py:1373
+#: panel.py:1376
 msgid "歇山收山尺寸"
 msgstr "Hip-and-Gable Setback"
 
-#: panel.py:1426
+#: panel.py:1429
 msgid "椽架属性"
 msgstr "Rafter Properties"
 
-#: panel.py:1452
+#: panel.py:1455
 msgid "出冲(椽径)"
 msgstr "Eave Projection"
 
-#: panel.py:1456
+#: panel.py:1459
 msgid "起翘(椽径)"
 msgstr "Eave Lift"
 
-#: panel.py:1460
+#: panel.py:1463
 msgid "梁头系数"
 msgstr "Beam End Factor"
 
-#: panel.py:1514
+#: panel.py:1517
 msgid "撇向处理"
 msgstr "Bevel Treatment"
 
-#: panel.py:1540
+#: panel.py:1543
 msgid "瓦作属性"
 msgstr "Tile Properties"
 
-#: panel.py:1584
+#: panel.py:1587
 msgid "院墙参数"
 msgstr "Yard Wall Properties"
 
-#: panel.py:1629
+#: panel.py:1632
 msgid "四面环绕"
 msgstr "Surround Four Sides"
 
-#: panel.py:1634
+#: panel.py:1637
 msgid "院墙进深"
 msgstr "Yard Wall Depth"
 
-#: panel.py:1640
+#: panel.py:1643
 msgid "院墙面阔"
 msgstr "Yard Wall Width"
 
-#: panel.py:1655
+#: panel.py:1658
 msgid "帽瓦斜率"
 msgstr "Tile Cap Slope"
 
-#: panel.py:1663
+#: panel.py:1666
 msgid "重新生成院墙"
 msgstr "Update Yard Wall"
+
+#: postproc/buildingCombo.py:62
+msgid "addComboLevel失败，已经为组合建筑。"
+msgstr "__addComboLevel failed, already a combined building."
+
+#: postproc/buildingCombo.py:68 postproc/buildingCombo.py:1354
+msgid "建筑组合"
+msgstr "Building Combine"
+
+#: postproc/buildingCombo.py:91
+msgid "添加组合根节点..."
+msgstr "Adding combo root node..."
+
+#: postproc/buildingCombo.py:105
+msgid "删除组合建筑失败，不是组合建筑。"
+msgstr "Failed to delete combo building, not a combo building."
+
+#: postproc/buildingCombo.py:110
+msgid "删除组合建筑失败，不止一个建筑存在。"
+msgstr "Failed to delete combo building, more than one building exists."
+
+#: postproc/buildingCombo.py:159
+msgid "后处理异常：参数中不是期望的两个id"
+msgstr "Post-processing error: parameters do not contain expected two IDs"
+
+#: postproc/buildingCombo.py:172
+msgid "后处理异常：无法匹配建筑splice_id"
+msgstr "Post-processing error: cannot match building spliceid"
+
+#: postproc/buildingCombo.py:181
+msgid "无法识别的后处理类型"
+msgstr "Unrecognized post-processing type"
+
+#: postproc/buildingCombo.py:193
+msgid "开始更新......"
+msgstr "Starting update......"
+
+#: postproc/buildingCombo.py:466
+msgid "0-重檐"
+msgstr "0-Double Eave"
+
+#: postproc/buildingCombo.py:468
+msgid "1-简单重楼"
+msgstr "1-Simple Multi-Floor"
+
+#: postproc/buildingCombo.py:470
+msgid "2-重楼+平坐"
+msgstr "2-Multi-Floor + Balcony"
+
+#: postproc/buildingCombo.py:472
+msgid "3-重楼+腰檐"
+msgstr "3-Multi-Floor + Middle Eave"
+
+#: postproc/buildingCombo.py:474
+msgid "4-重楼+腰檐+平坐(无栏杆)"
+msgstr "4-Multi-Floor + Middle Eave + Balcony (No Railing)"
+
+#: postproc/buildingCombo.py:476
+msgid "5-重楼+腰檐+平坐(有栏杆)"
+msgstr "5-Multi-Floor + Middle Eave + Balcony (With Railing)"
+
+#: postproc/buildingCombo.py:478
+msgid "6-重楼+腰檐+回廊"
+msgstr "6-Multi-Floor + Middle Eave + Loggia"
+
+#: postproc/buildingCombo.py:480
+msgid "7-下出平坐"
+msgstr "7-Lower Balcony"
+
+#: postproc/buildingCombo.py:582
+msgid "只有主体建筑可以做重楼，月台无法做重楼"
+msgstr ""
+"Only main building can have Multi-Floor, Terrace cannot have Multi-Floor"
+
+#: postproc/buildingCombo.py:591
+msgid "暂时只用庑殿、歇山屋顶样式支持添加重楼"
+msgstr ""
+"Currently only Hip Roof and Hip-and-Gable Roof styles support adding Multi-"
+"Floor"
+
+#: postproc/buildingCombo.py:598
+msgid "当前建筑尚未生成屋顶，请先设置完成屋顶参数"
+msgstr ""
+"Current building has not generated roof yet, please set roof parameters first"
+
+#: postproc/buildingCombo.py:603
+msgid "无法在平座层上做重檐或披檐，请选择其他楼层"
+msgstr ""
+"Cannot add Double Eave or Pent Eave on Balcony level, please select other "
+"floor"
+
+#: postproc/buildingCombo.py:617
+msgid "收分验证失败：斗栱出跳与重檐收分合计至少应3斗口，请更换斗栱，或增加收分"
+msgstr ""
+"Verification failed: Dougong Projection and Story Taper should total at "
+"least 3 Doukou, please change Dougong or increase Story Taper"
+
+#: postproc/buildingCombo.py:627
+#, python-format
+msgid "面阔尽间当前[%s],应大于[%s]"
+msgstr "Outermost Bay width is currently [%s], should be greater than [%s]"
+
+#: postproc/buildingCombo.py:629 postproc/buildingCombo.py:631
+#: postproc/buildingCombo.py:633
+#, python-format
+msgid "面阔梢间当前[%s],应大于[%s]"
+msgstr "End Bay width is currently [%s], should be greater than [%s]"
+
+#: postproc/buildingCombo.py:637
+#, python-format
+msgid "进深梢间当前[%s],应大于[%s]"
+msgstr "End Bay depth is currently [%s], should be greater than [%s]"
+
+#: postproc/buildingCombo.py:639
+#, python-format
+msgid "进深次间当前[%s],应大于[%s]"
+msgstr "Secondary Bay depth is currently [%s], should be greater than [%s]"
+
+#: postproc/buildingCombo.py:641 postproc/buildingCombo.py:643
+#, python-format
+msgid "进深明间当前[%s],应大于[%s]"
+msgstr "Center Bay depth is currently [%s], should be greater than [%s]"
+
+#: postproc/buildingCombo.py:646
+#, python-format
+msgid ""
+"收分验证失败：%s（注意：如果下层已经有回廊，建议不要使用方案“6-重楼+腰檐+回"
+"廊”，可以尝试使用方案“4-重楼+腰檐+平坐(无栏杆)”）"
+msgstr ""
+"Taper verification failed: %s (Note: If lower floor already has Loggia, "
+"suggest not using scheme \"6-Multi-Floor+Middle Eave+Loggia\", can try "
+"scheme \"4-Multi-Floor+Middle Eave+Balcony (No Railing)\")"
+
+#: postproc/buildingCombo.py:673
+msgid "素平柱础"
+msgstr "Plinth"
+
+#: postproc/buildingCombo.py:819
+msgid ".平坐"
+msgstr ".Balcony"
+
+#: postproc/buildingCombo.py:877
+msgid ".重楼"
+msgstr ".Multi-Floor"
+
+#: postproc/buildingCombo.py:879
+msgid ".重檐"
+msgstr ".Double Eave"
+
+#: postproc/buildingCombo.py:1017
+msgid "重新计算楼阁高度..."
+msgstr "Recalculating Pavilion height..."
+
+#: postproc/buildingCombo.py:1213
+#, python-format
+msgid "楼阁收分失败：尽间尺寸请至少加大%s"
+msgstr ""
+"Pavilion Taper failed: Outermost Bay width should be increased by at least %s"
+
+#: postproc/buildingCombo.py:1219
+#, python-format
+msgid "楼阁收分失败：梢间尺寸当前%s，需大于收分%s"
+msgstr ""
+"Pavilion Taper failed: End Bay width is currently %s, should be greater than "
+"taper %s"
+
+#: postproc/buildingCombo.py:1225
+#, python-format
+msgid "楼阁收分失败：次间尺寸当前%s，需大于收分%s"
+msgstr ""
+"Pavilion Taper failed: Secondary Bay width is currently %s, should be "
+"greater than taper %s"
+
+#: postproc/buildingCombo.py:1231
+#, python-format
+msgid "楼阁收分失败：明间尺寸当前%s，需大于收分%s"
+msgstr ""
+"Pavilion Taper failed: Center Bay width is currently %s, should be greater "
+"than taper %s"
+
+#: postproc/buildingCombo.py:1234 postproc/buildingCombo.py:1264
+msgid "楼阁收分失败，未知原因"
+msgstr "Pavilion Taper failed, unknown reason"
+
+#: postproc/buildingCombo.py:1243
+#, python-format
+msgid "楼阁收分失败：进深梢间尺寸当前%s，需大于收分%s"
+msgstr ""
+"Pavilion Taper failed: End Bay depth is currently %s, should be greater than "
+"taper %s"
+
+#: postproc/buildingCombo.py:1249
+#, python-format
+msgid "楼阁收分失败：进深次间应至少增加%s"
+msgstr ""
+"Pavilion Taper failed: Secondary Bay depth should be increased by at least %s"
+
+#: postproc/buildingCombo.py:1255
+#, python-format
+msgid "楼阁收分失败：进深明间尺寸应增加%s"
+msgstr "Pavilion Taper failed: Center Bay depth should be increased by %s"
+
+#: postproc/buildingCombo.py:1261
+#, python-format
+msgid "楼阁收分失败：进深明间尺寸当前%s，需大于2倍收分%s"
+msgstr ""
+"Pavilion Taper failed: Center Bay depth is currently %s, should be greater "
+"than 2x taper %s"
+
+#: postproc/buildingCombo.py:1334
+msgid "建筑已在同一个集合中，不再做集成"
+msgstr "Buildings are already in the same collection, no integration needed"
 
 #: postproc/buildingJoin.py:138
 #, python-format
@@ -3372,233 +3385,242 @@ msgstr "%s has no objects to combine, continuing..."
 msgid "合并失败，无法继续做剖视图"
 msgstr "Combine failed, cannot continue with section view"
 
-#: postproc/buildingSplice.py:44 postproc/buildingSplice.py:60
-msgid "建筑不相交，无法进行组合"
-msgstr "Buildings do not intersect, cannot combine"
-
-#: postproc/buildingSplice.py:128
+#: postproc/buildingSplice.py:26
 msgid "无法处理的建筑合并"
 msgstr "Cannot handle building combine"
 
-#: postproc/buildingSplice.py:149
+#: postproc/buildingSplice.py:41
 msgid "拼接建筑：勾连搭..."
 msgstr "Splicing building: Interconnected..."
 
-#: postproc/buildingSplice.py:156
+#: postproc/buildingSplice.py:48
 msgid "拼接建筑：平行抱厦/悬山..."
 msgstr "Splicing building: I-Porch/Overhanging Gable..."
 
-#: postproc/buildingSplice.py:163
+#: postproc/buildingSplice.py:55
 msgid "拼接建筑：平行抱厦/歇山..."
 msgstr "Splicing building: I-Porch/Hip-and-Gable..."
 
-#: postproc/buildingSplice.py:170
+#: postproc/buildingSplice.py:62
 msgid "拼接建筑：丁字抱厦/前后檐..."
 msgstr "Splicing building: T-Porch/Front/Back Eaves..."
 
-#: postproc/buildingSplice.py:178
+#: postproc/buildingSplice.py:70
 msgid "拼接建筑：丁字抱厦/两山..."
 msgstr "Splicing building: T-Porch/Gable Sides..."
 
-#: postproc/buildingSplice.py:186
+#: postproc/buildingSplice.py:78
 msgid "拼接建筑：十字相交..."
 msgstr "Splicing building: X-Intersection..."
 
-#: postproc/buildingSplice.py:194
+#: postproc/buildingSplice.py:86
 msgid "拼接建筑失败"
 msgstr "Building splicing failed"
 
-#: postproc/buildingSplice.py:240
+#: postproc/buildingSplice.py:179 postproc/buildingSplice.py:195
+msgid "建筑不相交，无法进行组合"
+msgstr "Buildings do not intersect, cannot combine"
+
+#: postproc/buildingSplice.py:268
 msgid "取消拼接：无法识别的建筑"
 msgstr "Cancel splicing: Unrecognized building"
 
-#: postproc/buildingSplice.py:246
+#: postproc/buildingSplice.py:274
 msgid "取消拼接：无法找到combo根节点"
 msgstr "Cancel splicing: Cannot find combo root node"
 
-#: postproc/buildingSplice.py:270
+#: postproc/buildingSplice.py:301
 msgid "没有需要清除的拼接操作"
 msgstr "No splicing operations to clear"
 
-#: postproc/buildingSplice.py:353
+#: postproc/buildingSplice.py:390
 msgid "无法获取正身坡线"
 msgstr "Cannot get roof slope line"
 
-#: postproc/buildingSplice.py:372
+#: postproc/buildingSplice.py:409
 msgid "无法获取屋面"
 msgstr "Cannot get roof surface"
 
-#: postproc/buildingSplice.py:392
+#: postproc/buildingSplice.py:429
 msgid "建筑没有相交，未做任何裁剪"
 msgstr "Buildings do not intersect, no clipping performed"
 
-#: postproc/buildingSplice.py:440
+#: postproc/buildingSplice.py:489
 msgid "未找到屋顶碰撞点，未裁剪屋顶"
 msgstr "Roof collision point not found, roof not clipped"
 
-#: postproc/buildingSplice.py:460
+#: postproc/buildingSplice.py:509
 msgid "勾连搭-屋顶"
 msgstr "Interconnected-Roof"
 
-#: postproc/buildingSplice.py:526
+#: postproc/buildingSplice.py:575
 msgid "勾连搭-屋身"
 msgstr "Interconnected-Building Body"
 
-#: postproc/buildingSplice.py:627
+#: postproc/buildingSplice.py:676
 msgid "平行抱厦-悬山-屋瓦-主建筑"
 msgstr "I-Porch / Overhanging Gable / Roof Tile / Main Building"
 
-#: postproc/buildingSplice.py:669
+#: postproc/buildingSplice.py:718
 msgid "平行抱厦-悬山-屋瓦-抱厦"
 msgstr "I-Porch / Overhanging Gable / Roof Tile / Porch"
 
-#: postproc/buildingSplice.py:713
+#: postproc/buildingSplice.py:762
 msgid "平行抱厦-悬山-柱网"
 msgstr "I-Porch / Overhanging Gable / Pillar Network"
 
-#: postproc/buildingSplice.py:783
+#: postproc/buildingSplice.py:832
 msgid "平行抱厦-悬山-台基"
 msgstr "I-Porch / Overhanging Gable / Platform"
 
-#: postproc/buildingSplice.py:875 postproc/buildingSplice.py:1236
+#: postproc/buildingSplice.py:924 postproc/buildingSplice.py:1285
 msgid "无法找到主建筑瓦面"
 msgstr "Cannot find main building tile surface"
 
-#: postproc/buildingSplice.py:879
+#: postproc/buildingSplice.py:928
 msgid "平行抱厦-悬山-山花板"
 msgstr "I-Porch / Overhanging Gable / Pediment"
 
-#: postproc/buildingSplice.py:1001
+#: postproc/buildingSplice.py:1050
 msgid "平行抱厦-歇山-屋瓦"
 msgstr "I-Porch / Hip-and-Gable / Roof Tile"
 
-#: postproc/buildingSplice.py:1073
+#: postproc/buildingSplice.py:1122
 msgid "平行抱厦-歇山-柱网"
 msgstr "I-Porch / Hip-and-Gable / Pillar"
 
-#: postproc/buildingSplice.py:1143
+#: postproc/buildingSplice.py:1192
 msgid "平行抱厦-歇山-台基"
 msgstr "I-Porch / Hip-and-Gable / Platform"
 
-#: postproc/buildingSplice.py:1240
+#: postproc/buildingSplice.py:1289
 msgid "平行抱厦-歇山-山花板"
 msgstr "I-Porch / Hip-and-Gable / Pediment"
 
-#: postproc/buildingSplice.py:1319
+#: postproc/buildingSplice.py:1368
 msgid "丁字抱厦拼接：无法找到抱厦瓦面"
 msgstr "T-Porch splicing: Cannot find porch tile surface"
 
-#: postproc/buildingSplice.py:1360
+#: postproc/buildingSplice.py:1409
 msgid "丁字抱厦拼接：无法找到主建筑瓦面"
 msgstr "T-Porch splicing: Cannot find main building tile surface"
 
-#: postproc/buildingSplice.py:1494 postproc/buildingSplice.py:1993
+#: postproc/buildingSplice.py:1543 postproc/buildingSplice.py:2045
 #, python-format
 msgid "未找到屋顶相交范围：from=%s,to=%s"
 msgstr "Roof intersection range not found: from=%s, to=%s"
 
-#: postproc/buildingSplice.py:1630 postproc/buildingSplice.py:2134
+#: postproc/buildingSplice.py:1679
 msgid "丁字抱厦"
 msgstr "T-Porch"
 
-#: postproc/buildingSplice.py:1707 postproc/buildingSplice.py:2211
+#: postproc/buildingSplice.py:1759
 msgid "丁字抱厦-柱网"
 msgstr "T-Porch / Pillar"
 
-#: postproc/buildingSplice.py:1873
+#: postproc/buildingSplice.py:1925
 msgid "十字抱厦拼接：无法找到抱厦瓦面"
 msgstr "X-Porch splicing: Cannot find porch tile surface"
 
-#: postproc/buildingSplice.py:1914
+#: postproc/buildingSplice.py:1966
 msgid "十字抱厦拼接：无法找到主建筑瓦面"
 msgstr "X-Porch splicing: Cannot find main building tile surface"
 
-#: postproc/buildingSplice.py:2468 postproc/buildingSplice.py:2474
+#: postproc/buildingSplice.py:2186
+msgid "十字抱厦"
+msgstr "X-Porch"
+
+#: postproc/buildingSplice.py:2266
+msgid "十字抱厦-柱网"
+msgstr "X-Porch / Pillar"
+
+#: postproc/buildingSplice.py:2523 postproc/buildingSplice.py:2529
 msgid "只支持2坡顶"
 msgstr "Only 2-slope roof is supported"
 
-#: postproc/buildingSplice.py:2697 postproc/buildingSplice.py:2701
+#: postproc/buildingSplice.py:2752 postproc/buildingSplice.py:2756
 msgid "屋顶相交"
 msgstr "Roof Intersection"
 
-#: template.py:20
+#: template/template.py:20
 msgid "素材库路径"
 msgstr "Asset Library Path"
 
-#: template.py:143
+#: template/template.py:143
 msgid "组合建筑根节点，无需更新斗栱数据"
 msgstr "Combined building root node, no need to update Dougong data"
 
-#: template.py:146
+#: template/template.py:146
 msgid "院墙，无需更新斗栱数据"
 msgstr "Yard Wall, no need to update Dougong data"
 
-#: template.py:149
+#: template/template.py:149
 msgid "更新斗栱数据异常，输入的不是建筑根节点"
 msgstr "Dougong data update error, input is not building root node"
 
-#: template.py:211
+#: template/template.py:211
 msgid "斗栱配置不完整，请检查"
 msgstr "Dougong configuration incomplete, please check"
 
-#: template.py:226
+#: template/template.py:226
 msgid "无法读取斗栱挑高和出跳数据"
 msgstr "Cannot read Dougong height and projection data"
 
-#: template.py:231
+#: template/template.py:231
 msgid "斗栱未定义默认高度"
 msgstr "Dougong default height not defined"
 
-#: template.py:235 template.py:240
+#: template/template.py:235 template/template.py:240
 msgid "斗栱未定义默认出跳"
 msgstr "Dougong default projection not defined"
 
-#: template.py:320
+#: template/template.py:320
 msgid "无法打开资产库，请确认已经按照使用手册，关联了acaAssets.blend文件。"
 msgstr ""
 "Cannot open asset library, please confirm that you have linked the "
 "acaAssets.blend file according to the user manual."
 
-#: template.py:327
+#: template/template.py:327
 msgid "无法打开资产库，请确认acaAssets.blend文件已经放入插件目录"
 msgstr ""
 "Cannot open asset library, please confirm acaAssets.blend file is in the "
 "addon directory"
 
-#: template.py:330
+#: template/template.py:330
 #, python-format
 msgid "资产[%s]载入失败，请检查是否关联最新版本的acaAssets.blend资产库。"
 msgstr ""
 "Failed to load asset [%s], please check if the latest version of "
 "acaAssets.blend asset library is linked."
 
-#: template.py:332
+#: template/template.py:332
 msgid "无法定位唯一的资产:"
 msgstr "Cannot locate unique asset:"
 
-#: template.py:405
+#: template/template.py:410
 msgid "重新载入素材库..."
 msgstr "Reloading asset library..."
 
-#: template.py:541 template.py:606 template.py:662 template.py:783
+#: template/template.py:543 template/template.py:607 template/template.py:663
+#: template/template.py:784
 msgid "模板解析失败"
 msgstr "Template parsing failed"
 
-#: template.py:562
+#: template/template.py:563
 #, python-format
 msgid "找不到父模板%s，无法载入子模版"
 msgstr "Parent template %s not found, cannot load child template"
 
-#: template.py:578
+#: template/template.py:579
 msgid "无法载入模板"
 msgstr "Cannot load template"
 
-#: template.py:594
+#: template/template.py:595
 #, python-format
 msgid "保存模板失败，未知的建筑类型%s"
 msgstr "Template save failed, unknown building type %s"
 
-#: template.py:683
+#: template/template.py:684
 #, python-format
 msgid "找不到父模板%s，无法保存子模版"
 msgstr "Parent template %s not found, cannot save child template"
@@ -3724,45 +3746,51 @@ msgstr "Locator."
 msgid "向量"
 msgstr "Vector"
 
-#: utils.py:1964
+#: utils.py:1970
 msgid "没有可以合并的对象"
 msgstr "No objects to join"
 
-#: utils.py:2476
+#: utils.py:2482
 msgid "不在viewLayer中，无法做shaderSmooth"
 msgstr "Not in viewLayer, cannot perform shaderSmooth"
 
-#: utils.py:2939 utils.py:2978
+#: utils.py:2945 utils.py:2984
 msgid "所选对象不是曲线。"
 msgstr "Selected object is not a curve."
 
-#: utils.py:2946
+#: utils.py:2952
 msgid "所选曲线不是贝塞尔曲线。"
 msgstr "Selected curve is not a Bezier curve."
 
-#: utils.py:2985
+#: utils.py:2991
 msgid "所选曲线不是POLY曲线。"
 msgstr "Selected curve is not a POLY curve."
 
-#: utils.py:3101
+#: utils.py:3107
 msgid "复制ACA_data错误: 对象没有 ACA_data 属性组"
 msgstr "Copy ACA_data Error: Object has no ACA_data property group"
 
-#: utils.py:3172
+#: utils.py:3178
 #, python-format
 msgid "警告: copyAcaData,目标对象没有属性 '%s'"
 msgstr "Warning: copyAcaData, target object has no property '%s'"
 
-#: utils.py:3243
+#: utils.py:3249
 #, python-format
 msgid "applyCollModifier：对象 %s 不在当前视图，无法执行操作"
 msgstr ""
 "applyCollModifier: Object %s is not in current view, cannot perform operation"
 
-#: utils.py:3398 utils.py:3419
+#: utils.py:3407 utils.py:3428
 #, python-format
 msgid "无法获取%s列表"
 msgstr "Cannot get %s list"
+
+#~ msgid "找不到主建筑，修改组合建筑失败"
+#~ msgstr "Cannot find main building, update combo failed."
+
+#~ msgid "建筑集成失败，未找到多个待集成的建筑"
+#~ msgstr "Building combine failed, multiple buildings to combine not found"
 
 #~ msgid "勾连搭"
 #~ msgstr "Interconnected"

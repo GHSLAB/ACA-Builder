@@ -382,11 +382,14 @@ class ACA_PT_basic(bpy.types.Panel):
                         )   
         # 建筑集成
         btnMultiFloor1 = toolBar.column(align=True)
+        comboRoot = utils.getComboRoot(context.object)
+        isComboed = (comboRoot is not None)
+        btnComboName = _("组合建筑") if not isComboed else _("解除组合")
         op = btnMultiFloor1.operator(
                         "aca.combo_building",
                         icon='COLLECTION_NEW',
-                        text=_("组合建筑"),
-                        # depress=True,
+                        text=btnComboName,
+                        depress=isComboed,
                         ) 
 
         ###################################################
