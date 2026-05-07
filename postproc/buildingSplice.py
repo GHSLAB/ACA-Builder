@@ -1459,16 +1459,9 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         fromRoof_copy = utils.copySimplyObject(
             fromRoof,singleUser=True)
         utils.showObj(fromRoof_copy)
-        # 先做前后檐镜像
-        utils.addModifierMirror(
-            object=fromRoof_copy,
-            mirrorObj=fromBuilding,
-            use_axis=(False,True,False),
-            use_bisect=(False,True,False),
-            use_merge=True
-        )
 
-        # 然后做瓦面裁剪
+        # 瓦面裁剪
+        # 260507 需要先做瓦面裁剪，然后再做mirror，最为保险，否则有可能有问题
         tileBoolObj = utils.getAcaChild(
             fromBuilding,con.ACA_TYPE_TILE_BOOL_FB)
         utils.addModifierBoolean(
@@ -1477,7 +1470,16 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
             solver='FAST',# 面片的裁剪，不能用manifold
         )
 
-        # 最后做左右镜像
+        # 前后檐镜像
+        utils.addModifierMirror(
+            object=fromRoof_copy,
+            mirrorObj=fromBuilding,
+            use_axis=(False,True,False),
+            use_bisect=(False,True,False),
+            use_merge=True
+        )
+
+        # 左右镜像
         utils.addModifierMirror(
             object=fromRoof_copy,
             mirrorObj=fromBuilding,
@@ -1585,16 +1587,8 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
             bm.free() 
             bpy.ops.object.mode_set( mode = 'OBJECT' )
 
-        # 先做前后檐镜像
-        utils.addModifierMirror(
-            object=toRoof_copy,
-            mirrorObj=toBuilding,
-            use_axis=(False,True,False),
-            use_bisect=(False,True,False),
-            use_merge=True
-        )
-
-        # 然后做瓦面裁剪
+        # 瓦面裁剪
+        # 260507 需要先做瓦面裁剪，然后再做mirror，最为保险，否则有可能有问题
         # 251221 前后檐和两山的bool对象位置相同
         # 但名称不同（fb/lr）
         # 操作不同（DIFFERENCE/INERSECT）
@@ -1613,7 +1607,16 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
             operation=boolOper
         )
 
-        # 最后做左右镜像
+        # 前后檐镜像
+        utils.addModifierMirror(
+            object=toRoof_copy,
+            mirrorObj=toBuilding,
+            use_axis=(False,True,False),
+            use_bisect=(False,True,False),
+            use_merge=True
+        )
+
+        # 左右镜像
         utils.addModifierMirror(
             object=toRoof_copy,
             mirrorObj=toBuilding,
@@ -2020,16 +2023,9 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
     else:
         fromRoof_copy = utils.copySimplyObject(
             fromRoof,singleUser=True)
-        # 先做前后檐镜像
-        utils.addModifierMirror(
-            object=fromRoof_copy,
-            mirrorObj=fromBuilding,
-            use_axis=(False,True,False),
-            use_bisect=(False,True,False),
-            use_merge=True
-        )
-
-        # 然后做瓦面裁剪
+        
+        # 瓦面裁剪
+        # 260507 需要先做瓦面裁剪，然后再做mirror，最为保险，否则有可能有问题
         tileBoolObj = utils.getAcaChild(
             fromBuilding,con.ACA_TYPE_TILE_BOOL_FB)
         utils.addModifierBoolean(
@@ -2038,7 +2034,16 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
             solver='FAST',# 面片的裁剪，不能用manifold
         )
 
-        # 最后做左右镜像
+        # 前后檐镜像
+        utils.addModifierMirror(
+            object=fromRoof_copy,
+            mirrorObj=fromBuilding,
+            use_axis=(False,True,False),
+            use_bisect=(False,True,False),
+            use_merge=True
+        )
+
+        # 左右镜像
         utils.addModifierMirror(
             object=fromRoof_copy,
             mirrorObj=fromBuilding,

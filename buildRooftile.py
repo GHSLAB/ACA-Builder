@@ -1335,7 +1335,7 @@ def __arrayTileGrid(buildingObj:bpy.types.Object,
     utils.changeParent(tileSet,tileRootObj)
     # 庑殿、歇山做裁剪
     if bData.roof_style in (
-                # con.ROOF_WUDIAN, # 251117 改用BVH裁剪
+                con.ROOF_WUDIAN, 
                 con.ROOF_XIESHAN,
                 con.ROOF_XIESHAN_JUANPENG,
                 con.ROOF_LUDING,):
@@ -1349,11 +1349,13 @@ def __arrayTileGrid(buildingObj:bpy.types.Object,
             operation = 'INTERSECT'
         else:
             operation = 'DIFFERENCE'
-        utils.addModifierBoolean(
-            object=tileSet,
-            boolObj=tile_bool_obj,
-            operation=operation,
-        )
+        # 260507 庑殿改用BVH裁剪，但为了splice仍需要生成bool对象
+        if bData.roof_style != con.ROOF_WUDIAN:
+            utils.addModifierBoolean(
+                object=tileSet,
+                boolObj=tile_bool_obj,
+                operation=operation,
+            )
 
         # # 260414 清理辅助bool对象
         # utils.applyAllModifer(tileSet)
