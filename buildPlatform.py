@@ -1036,6 +1036,9 @@ def resizePlatform(buildingObj:bpy.types.Object):
         # 是否使用平板枋
         if bData.use_pingbanfang:
             roofBaseZ += con.PINGBANFANG_H*dk
+    else:
+        # 以大梁抬升檐桁垫板高度，即为挑檐桁下皮位置
+        roofBaseZ += con.BOARD_YANHENG_H*dk
     # 梁架层
     beamRootObj = utils.getAcaChild(
         buildingObj,con.ACA_TYPE_BEAM_ROOT)
