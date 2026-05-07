@@ -995,28 +995,61 @@ def __drawTileBoolByGrid(
             edge_center += v.co
         edge_center /= len(bm.verts)
 
-        # 根据几何中心，决定向+X还是-X挤出
-        if edge_center.x <= extruded_verts[0].co.x:
-            trans_x = extrude_eave 
-        else:
-            trans_x = -extrude_eave
-        bmesh.ops.translate(bm,
-            verts=extruded_verts,
-            vec=Vector((trans_x, 0, 0))
-        )
+        # 判断建筑旋转方向
+        # 东西方向（0度或180度）：X轴挤出，Y轴扩展
+        # 南北方向（90度或270度）：Y轴挤出，X轴扩展
+        zRot = buildingObj.rotation_euler.z
+        isWE = (abs(zRot - math.radians(0)) < 0.001
+                or abs(zRot - math.radians(180)) < 0.001)
 
-        # 根据中心，决定向+Y还是-Y扩展
-        for v in extruded_verts:
-            if v.co.x > edge_center.x:
-                if v.co.y > edge_center.y :
-                    v.co.y += trans_x
-                else:
-                    v.co.y -= trans_x
+        if isWE:
+            # 东西方向：原逻辑，X轴挤出，Y轴扩展
+            # 根据几何中心，决定向+X还是-X挤出
+            if edge_center.x <= extruded_verts[0].co.x:
+                trans_x = extrude_eave 
             else:
-                if v.co.y > edge_center.y :
-                    v.co.y -= trans_x
+                trans_x = -extrude_eave
+            bmesh.ops.translate(bm,
+                verts=extruded_verts,
+                vec=Vector((trans_x, 0, 0))
+            )
+
+            # 根据中心，决定向+Y还是-Y扩展
+            for v in extruded_verts:
+                if v.co.x > edge_center.x:
+                    if v.co.y > edge_center.y :
+                        v.co.y += trans_x
+                    else:
+                        v.co.y -= trans_x
                 else:
-                    v.co.y += trans_x
+                    if v.co.y > edge_center.y :
+                        v.co.y -= trans_x
+                    else:
+                        v.co.y += trans_x
+        else:
+            # 南北方向：Y轴挤出，X轴扩展
+            # 根据几何中心，决定向+Y还是-Y挤出
+            if edge_center.y <= extruded_verts[0].co.y:
+                trans_y = extrude_eave 
+            else:
+                trans_y = -extrude_eave
+            bmesh.ops.translate(bm,
+                verts=extruded_verts,
+                vec=Vector((0, trans_y, 0))
+            )
+
+            # 根据中心，决定向+X还是-X扩展
+            for v in extruded_verts:
+                if v.co.y > edge_center.y:
+                    if v.co.x > edge_center.x :
+                        v.co.x += trans_y
+                    else:
+                        v.co.x -= trans_y
+                else:
+                    if v.co.x > edge_center.x :
+                        v.co.x -= trans_y
+                    else:
+                        v.co.x += trans_y
     
     # 2.2、挤压出高度
     # 选中所有面
