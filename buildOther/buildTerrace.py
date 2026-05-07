@@ -94,18 +94,24 @@ def addTerrace(contextObj:bpy.types.Object):
     # 重做柱网（显示柱定位标识）
     buildFloor.buildPillars(terraceRoot)
 
+    # 更新拼接
+    # 务必放在最后更新，因为updateSplice中会调用addCombo，
+    # 其中会刷新combo child的位置，从而导致上面初始化的台基位置错误
+    from ..postproc import buildingSplice
+    buildingSplice.updateSplice(terraceParent)
+
+    # 调整comboObj的大小，包裹所有子对象
+    # 260507 这里没有使用修饰符，是因为修饰符依赖函数的第一个参数
+    # 但是这里传入的是contextObj/台基对象，在上面做了更新，导致对象已经找不到，而失败
+    from ..tools.boundbox import fitBoundBox
+    fitBoundBox(comboObj)
+
     # 聚焦新生成的月台
     terraceObj = utils.getAcaChild(
         terraceRoot,con.ACA_TYPE_PLATFORM
     )
     if terraceObj is not None:
         utils.focusObj(terraceObj)
-
-    # 更新拼接
-    # 务必放在最后更新，因为updateSplice中会调用addCombo，
-    # 其中会刷新combo child的位置，从而导致上面初始化的台基位置错误
-    from ..postproc import buildingSplice
-    buildingSplice.updateSplice(terraceParent)
 
     return {'FINISHED'}
 
@@ -147,6 +153,14 @@ def delTerrace(terraceObj:bpy.types.Object):
     # 其中会刷新combo child的位置，从而导致上面初始化的台基位置错误
     from ..postproc import buildingSplice
     buildingSplice.updateSplice(mainBuilding)
+
+    # 更新Combo框
+    comboObj = utils.getComboRoot(mainBuilding)
+    if comboObj is not None:
+        # 260507 这里没有使用修饰符，是因为修饰符依赖函数的第一个参数
+        # 但是这里传入的是terraceObj/台基对象，对象已经删除无法调用
+        from ..tools.boundbox import fitBoundBox
+        fitBoundBox(comboObj)
 
     # 聚焦主建筑的台基
     mainPlatform = utils.getAcaChild(

@@ -24,14 +24,13 @@ def update_boundbox(func):
         buildingObj = None
         # 找到单体建筑
         if args and hasattr(args[0], 'ACA_data'):
-            buildingObj = args[0]
+            buildingObj,bData,oData = utils.getRoot(args[0])
         
         # 显示建筑边框
         if buildingObj is not None:
             fitBoundBox(buildingObj)
 
             # 更新combo边框
-            from .. import utils
             comboObj = utils.getComboRoot(buildingObj)
             if comboObj != None:
                 fitBoundBox(comboObj)
