@@ -15,7 +15,7 @@ from .. import utils
 # 建筑拼接
 # ACA_OT_SPLICE_BUILDING会将activeObject传入fromBuilding
 def addSplice(fromBuilding:bpy.types.Object,
-                   toBuilding:bpy.types.Object,):
+                toBuilding:bpy.types.Object,):
     bData:acaData = fromBuilding.ACA_data
     mData:acaData = toBuilding.ACA_data
 
@@ -106,7 +106,7 @@ def addSplice(fromBuilding:bpy.types.Object,
     # 给拼接对象编号
     # 如果没有编号，则自动生成
     # 如果有编号，是否有其他重复的对象，如果有则重新生成，
-    # 没有没有重复对象，则保留原编号
+    # 如果没有重复对象，则保留原编号
     __setSpliceID(fromBuilding)
     __setSpliceID(toBuilding)
 
@@ -123,7 +123,7 @@ def addSplice(fromBuilding:bpy.types.Object,
                 and pp.parameter in (para,para_alt)):
             # 找到已有的拼接设置，取模板现有的spliceid
             SPLICE_ID = pp.actionid
-    
+        
     # 如果没有找到对应的设置，则插入新的拼接设置
     # 如从模板生成时已经记录过，这里不再重复记录
     if SPLICE_ID == '':
@@ -280,8 +280,69 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
 
     return spliceType,fromBuilding,toBuilding
 
+# 更新建筑(以及相关的建筑)的拼接操作
+# 查找传入的buildingObj的combo父节点中记录的postproc记录中
+# 与该buildingObj相关的拼接记录，删除并重新建立拼接
+def updateSplice(buildingObj:bpy.types.Object):
+    # 验证buildingObj
+    buildingObj,bData,oData = utils.getRoot(buildingObj)
+    if buildingObj is None:
+        print(_("更新拼接：无法识别的建筑"))
+        return {'CANCELLED'}
+    
+    # 找到combo
+    comboObj = utils.getComboRoot(buildingObj)
+    if comboObj is None:
+        print(_("更新拼接：无法找到combo根节点"))
+        return {'CANCELLED'}
+    
+    # 收集与该buildingObj相关的拼接记录中的建筑对
+    comboData:acaData = comboObj.ACA_data
+    ppList = comboData.postProcess
+    spliceBuildingIDs = []
+    splicePairs = []
+    for pp in ppList:
+        if pp.action == con.POSTPROC_SPLICE:
+            ppParaList = pp.parameter.split('#')
+            if bData.splice_id in ppParaList:
+                splicePairs.append(ppParaList)
+                spliceBuildingIDs += ppParaList
+    
+    if splicePairs == []:
+        print(_("没有需要更新的拼接操作"))
+        return {'CANCELLED'}
+    
+    # ID转换为building对象
+    spliceBuildingObjs = {}
+    for id in spliceBuildingIDs:
+        for obj in comboObj.children:
+            if obj.ACA_data.splice_id == id:
+                if id not in spliceBuildingObjs:
+                    spliceBuildingObjs[id] = obj
+    
+    # 收集建筑对的对象
+    spliceObjPairs = []
+    for pair in splicePairs:
+        fromObj = spliceBuildingObjs.get(pair[0])
+        toObj = spliceBuildingObjs.get(pair[1])
+        if fromObj and toObj:
+            spliceObjPairs.append((fromObj, toObj))
+    
+    # 删除现有的拼接
+    delSplice(buildingObj, updateData=False)
+    
+    # 重新建立拼接
+    result = {'FINISHED'}
+    for fromObj, toObj in spliceObjPairs:
+        spliceResult = addSplice(fromObj, toObj)
+        if 'FINISHED' not in spliceResult:
+            result = spliceResult
+    
+    return result
+
 # 删除建筑(以及相关的建筑)的拼接操作
-def delSplice(buildingObj:bpy.types.Object):
+def delSplice(buildingObj:bpy.types.Object,
+              updateData=True):
     # 验证buildingObj
     buildingObj,bData,oData = utils.getRoot(buildingObj)
     if buildingObj is None:
@@ -321,9 +382,11 @@ def delSplice(buildingObj:bpy.types.Object):
         print(_("没有需要清除的拼接操作"))
         return
 
-    # 删除对应的记录(从后向前删除)
-    for i in reversed(removeSplice):
-        ppList.remove(i)
+    # updateSplice时，不要修改数据
+    if updateData:
+        # 删除对应的记录(从后向前删除)
+        for i in reversed(removeSplice):
+            ppList.remove(i)
 
     # ID转换为building对象
     spliceBuildingObjs = []
@@ -336,12 +399,14 @@ def delSplice(buildingObj:bpy.types.Object):
     # 清除splice信息
     boolObjs = []
     for buildingObj in spliceBuildingObjs:
-        # 清除集合颜色标识
-        coll = buildingObj.users_collection[0]
-        coll.color_tag = 'NONE'
+        # updateSplice时，不要修改数据
+        if updateData:
+            # 清除集合颜色标识
+            coll = buildingObj.users_collection[0]
+            coll.color_tag = 'NONE'
 
-        # 清除Building的splice_id标识
-        buildingObj.ACA_data['splice_id'] = ''
+            # 清除Building的splice_id标识
+            buildingObj.ACA_data['splice_id'] = ''
 
         # 清除修改器
         buildingChildren = utils.getChildrenHierarchy(buildingObj)

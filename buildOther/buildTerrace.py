@@ -101,6 +101,12 @@ def addTerrace(contextObj:bpy.types.Object):
     if terraceObj is not None:
         utils.focusObj(terraceObj)
 
+    # 更新拼接
+    # 务必放在最后更新，因为updateSplice中会调用addCombo，
+    # 其中会刷新combo child的位置，从而导致上面初始化的台基位置错误
+    from ..postproc import buildingSplice
+    buildingSplice.updateSplice(terraceParent)
+
     return {'FINISHED'}
 
 # 删除月台
@@ -135,6 +141,13 @@ def delTerrace(terraceObj:bpy.types.Object):
 
     # 更新主建筑台基
     buildPlatform.buildPlatform(mainBuilding)
+
+    # 更新拼接
+    # 务必放在最后更新，因为updateSplice中会调用addCombo，
+    # 其中会刷新combo child的位置，从而导致上面初始化的台基位置错误
+    from ..postproc import buildingSplice
+    buildingSplice.updateSplice(mainBuilding)
+
     # 聚焦主建筑的台基
     mainPlatform = utils.getAcaChild(
         mainBuilding,con.ACA_TYPE_PLATFORM

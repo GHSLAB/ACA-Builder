@@ -218,10 +218,6 @@ def update_platform(self, context:bpy.types.Context):
     # https://blender.stackexchange.com/questions/145245/how-to-access-object-instance-from-property-instance-in-update-callback
     refObj = self.id_data
 
-    # 251217 添加清除拼接
-    from .postproc import buildingSplice
-    buildingSplice.delSplice(buildingObj)
-    
     # 调用台基缩放
     from . import buildPlatform
     # buildPlatform.resizePlatform(buildingObj)
@@ -229,6 +225,10 @@ def update_platform(self, context:bpy.types.Context):
             buildPlatform.resizePlatform,
             buildingObj=refObj)
     utils.fastRun(funproxy)
+
+    # 260506 更新拼接
+    from .postproc import buildingSplice
+    buildingSplice.updateSplice(buildingObj)
 
     return
 
