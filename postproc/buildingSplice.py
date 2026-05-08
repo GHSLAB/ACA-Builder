@@ -15,14 +15,19 @@ from .. import utils
 # 建筑拼接
 # ACA_OT_SPLICE_BUILDING会将activeObject传入fromBuilding
 def addSplice(fromBuilding:bpy.types.Object,
-                toBuilding:bpy.types.Object,):
+                toBuilding:bpy.types.Object,
+                spliceType=None):
     bData:acaData = fromBuilding.ACA_data
     mData:acaData = toBuilding.ACA_data
 
     # 1、判断拼接方式 -------------------------------
-    # 其中还根据拼接方式，自动判断了fromBuilding和toBuilding
-    spliceType,fromBuilding,toBuilding = __getSpliceType(fromBuilding,
-                                 toBuilding)
+    # 如果没有传入明确的拼接类型，尝试自动判断
+    if spliceType == None:
+        # 其中还根据拼接方式，自动判断了fromBuilding和toBuilding
+        spliceType,fromBuilding,toBuilding = __getSpliceType(fromBuilding,
+                                    toBuilding)
+    
+    # 如果没有传入拼接类型，且自动判断失败，则退出
     if spliceType == None:
         utils.popMessageBox(_("无法处理的建筑合并"))
         return {'CANCELLED'}
@@ -41,6 +46,14 @@ def addSplice(fromBuilding:bpy.types.Object,
     if spliceType == 'extend':
         utils.outputMsg(_("拼接建筑：回廊延伸..."))
         result = __unionExtend(
+            fromBuilding,
+            toBuilding,
+            comboObj,
+        )
+    
+    if spliceType == 'corner':
+        utils.outputMsg(_("拼接建筑：回廊转角..."))
+        result = __unionCrossL(
             fromBuilding,
             toBuilding,
             comboObj,
@@ -2943,7 +2956,7 @@ def __unionCrossL(fromBuilding:bpy.types.Object,
             operation='DIFFERENCE'
         )
 
-    return
+    return {'FINISHED'}
 
 # 建筑拼接：回廊延伸
 # 适用于两个相同模版的回廊在一条直线上延伸拼接

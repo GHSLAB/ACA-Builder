@@ -53,7 +53,7 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 控制螭吻显示
     __setLoggiaChiwen(building,dir)
 
-    # 2、判断转角，并生成转角 ---------------------------
+    # 2、判断是否为转角，生成转角回廊 ---------------------------
     if dir in ('NW','NE','SW','SE'):
         isCorner = True
     else:
@@ -64,32 +64,26 @@ def loggia_extend(contextObj:bpy.types.Object,
         isBranch = False
     # 做L形转角
     if isCorner: 
+        # 添加转角回廊
         LoggiaCorner = __add_loggia_corner(
             baseLoggia = Loggia,
             dir = dir,
         )
     # 做丁字或十字交叉
     if isBranch:
+        # 更新转角回廊
         LoggiaCorner = __update_loggia_corner(
             baseLoggia = Loggia,
             dir = dir,
         )
     
     # 3、延伸方向的廊间生成 -----------------------
-    # 包括L转角方向的延伸，并且会进行原廊间的裁剪
+    # 包括一字方向的延伸，和L方向的延伸
+    # 其中自动进行了瓦面的拼接
     LoggiaNew = __add_loggia_extend(
         baseLoggia = Loggia,
         dir = dir,
     )
-
-    # 4、转角屋顶裁剪 ---------------------------
-    # 注意：要在新廊间转角关联前处理，以新廊间重复自我裁剪
-    if isCorner or isBranch:
-        __add_loggia_intersection(
-            fromLoggia = Loggia,
-            toLoggia = LoggiaNew,
-            cornerLoggia = LoggiaCorner,
-        )
 
     # 5、标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
     if isCorner or isBranch:
@@ -602,8 +596,17 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     # 6、调用 buildingSplice 进行拼接裁剪 --------------------
     # 廊间延伸的悬山挑出做拼接裁剪，包括一字延伸和L延伸都可以处理
     buildingSplice.addSplice(
+        fromBuilding=Loggia,
+        toBuilding=LoggiaNew,
+        spliceType='extend'
+    )
+    
+    # L转角处，两个瓦面在45度方向进行裁剪拼接
+    if isCorner or isBranch:
+        buildingSplice.addSplice(
             fromBuilding=Loggia,
             toBuilding=LoggiaNew,
+            spliceType='corner'
         )
 
     return LoggiaNew
