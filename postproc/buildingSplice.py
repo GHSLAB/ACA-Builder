@@ -45,28 +45,32 @@ def addSplice(fromBuilding:bpy.types.Object,
             toBuilding,
             comboObj,
         )
-    elif spliceType == 'goulianda':
+    
+    if spliceType == 'goulianda':
         utils.outputMsg(_("拼接建筑：勾连搭..."))
         result = __unionGoulianda(
             fromBuilding,
             toBuilding,
             comboObj,
         )
-    elif spliceType == 'parallelXuanshan':
+    
+    if spliceType == 'parallelXuanshan':
         utils.outputMsg(_("拼接建筑：平行抱厦/悬山..."))
         result = __unionParallelXuanshan(
             fromBuilding,
             toBuilding,
             comboObj,
         )
-    elif spliceType == 'parallelXieshan':
+    
+    if spliceType == 'parallelXieshan':
         utils.outputMsg(_("拼接建筑：平行抱厦/歇山..."))
         result = __unionParallelXieshan(
             fromBuilding,
             toBuilding,
             comboObj,
         )
-    elif spliceType == 'T_cross_FB_NS':
+    
+    if spliceType == 'T_cross_FB_NS':
         utils.outputMsg(_("拼接建筑：丁字抱厦/南北前后檐..."))
         result = __union_T_Cross(
             fromBuilding,
@@ -74,7 +78,8 @@ def addSplice(fromBuilding:bpy.types.Object,
             comboObj,
             dir='FB_NS'
         )
-    elif spliceType == 'T_cross_FB_WE':
+    
+    if spliceType == 'T_cross_FB_WE':
         utils.outputMsg(_("拼接建筑：丁字抱厦/东西前后檐..."))
         result = __union_T_Cross(
             fromBuilding,
@@ -82,7 +87,8 @@ def addSplice(fromBuilding:bpy.types.Object,
             comboObj,
             dir='FB_WE'
         )
-    elif spliceType == 'T_cross_LR':
+    
+    if spliceType == 'T_cross_LR':
         utils.outputMsg(_("拼接建筑：丁字抱厦/两山檐..."))
         result = __union_T_Cross(
             fromBuilding,
@@ -90,7 +96,8 @@ def addSplice(fromBuilding:bpy.types.Object,
             comboObj,
             dir='LR'
         )
-    elif spliceType == 'X_cross':
+    
+    if spliceType == 'X_cross':
         utils.outputMsg(_("拼接建筑：十字相交..."))
         result = __union_X_Cross(
             fromBuilding,
@@ -180,9 +187,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
 
     # 方案一：回廊延伸 ------------------------------
     # 两个建筑采用相同的模版，在一条直线上，旋转角度相同，中心距离小于两个建筑x_total和的一半
-    if (bData.template_name == mData.template_name
-        and angleDiff < 0.001
-        ):
+    if bData.template_name == mData.template_name:
         # 计算中心距离
         distance = utils.getVectorDistance(fromLoc, toLoc)
         # 判断是否在一条直线上（x或y坐标相同）
@@ -2654,12 +2659,7 @@ def __extrudeLudingTop(ludingRoofGrid: bpy.types.Object,
 # 暂时只考虑2坡顶
 def __unionCrossL(fromBuilding:bpy.types.Object,
                      toBuilding:bpy.types.Object,
-                     fromBuildingJoined:bpy.types.Object,
-                     toBuildingJoined:bpy.types.Object,
                      dir='Y'):
-    # 指定合并目录，以免碰撞体落在原建筑目录中
-    coll:bpy.types.Collection = utils.setCollection(
-                con.COLL_NAME_ROOT_JOINED,isRoot=True,colorTag=3)
     bData:acaData = fromBuilding.ACA_data
     mData:acaData = toBuilding.ACA_data
     dk = bData.DK
@@ -2909,7 +2909,7 @@ def __unionCrossL(fromBuilding:bpy.types.Object,
     
     # 绑定在新廊间之下
     mw = intersectionObj.matrix_world.copy()
-    intersectionObj.parent = toBuildingJoined
+    intersectionObj.parent = toBuilding
     intersectionObj.matrix_world = mw
 
     utils.hideObjFace(intersectionObj)
@@ -2922,18 +2922,22 @@ def __unionCrossL(fromBuilding:bpy.types.Object,
     utils.delOrphan()
 
     # 应用裁剪 -------------------------------------------
-    for obj in toBuildingJoined.children:
+    allChildren = utils.getChildrenHierarchy(toBuilding)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierBoolean(
+            name=con.POSTPROC_SPLICE,
             object=obj,
             boolObj=intersectionObj,
             operation='INTERSECT'
         )
-    for obj in fromBuildingJoined.children:
+    allChildren = utils.getChildrenHierarchy(fromBuilding)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierBoolean(
+            name=con.POSTPROC_SPLICE,
             object=obj,
             boolObj=intersectionObj,
             operation='DIFFERENCE'

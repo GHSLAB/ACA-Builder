@@ -76,6 +76,7 @@ def loggia_extend(contextObj:bpy.types.Object,
         )
     
     # 3、延伸方向的廊间生成 -----------------------
+    # 包括L转角方向的延伸，并且会进行原廊间的裁剪
     LoggiaNew = __add_loggia_extend(
         baseLoggia = Loggia,
         dir = dir,
@@ -155,11 +156,8 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         isWE = True
     else:
         isWE = False
-
-    # 2、原廊间的裁剪 ------------------------
-    __cut_base_loggia(baseLoggia,dir)
     
-    # 3、创建回廊转角对象 ---------------------
+    # 2、创建回廊转角对象 ---------------------
     LoggiaCorner = buildFloor.__addBuildingRoot(_('回廊转角'))
     # 从回廊同步设置
     from ..postproc import buildingCombo
@@ -186,7 +184,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         if dir == 'SW':sign = '/N/W'
     cornerData['loggia_sign'] = sign
 
-    # 4、位移 ----------------------------
+    # 3、位移 ----------------------------
     offset_corner = bData.x_total/2 + bData.y_total/2
     # 横版，在廊间左右做转角
     if isWE:
@@ -202,11 +200,11 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
             offset_v = Vector((0,-offset_corner,0))
     LoggiaCorner.location = Loggia.location + offset_v 
 
-    # 5、生成转角 ----------------------------
+    # 4、生成转角 ----------------------------
     buildFloor.buildFloor(LoggiaCorner)
 
-    # 6、屋顶控制 ----------------------------
-    # 6.1、裁剪位置
+    # 5、屋顶控制 ----------------------------
+    # 5.1、裁剪位置
     eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
     if bData.use_dg:
         eaveExt += bData.dg_extend
@@ -252,7 +250,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         use_bisect=(False,True,False)
         use_flip=(False,True,False)
 
-    # 6.2、转角裁剪 --------------------------------------
+    # 5.2、转角裁剪 --------------------------------------
     # 260409 务必在做45度镜像前做裁剪，以免产生水密问题
     dim = (cornerData.x_total + eaveExt,
             cornerData.y_total + eaveExt,
@@ -278,7 +276,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
             operation='INTERSECT',
         )
 
-    # 6.3、45度镜像 ------------------------------------------
+    # 5.3、45度镜像 ------------------------------------------
     diagnalObj = utils.addEmpty(
         name = _('45度镜像') + con.BOOL_SUFFIX,
         parent = LoggiaCorner,
@@ -602,9 +600,8 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     __setLoggiaChiwen(LoggiaNew,dir)
 
     # 6、调用 buildingSplice 进行拼接裁剪 --------------------
-    # 仅一字延伸需要做拼接裁剪
-    if (not isCorner and not isBranch):
-        buildingSplice.addSplice(
+    # 廊间延伸的悬山挑出做拼接裁剪，包括一字延伸和L延伸都可以处理
+    buildingSplice.addSplice(
             fromBuilding=Loggia,
             toBuilding=LoggiaNew,
         )
@@ -625,8 +622,6 @@ def __add_loggia_intersection(fromLoggia:bpy.types.Object,
         buildingSplice.__unionCrossL(
             fromBuilding= Loggia,
             toBuilding= LoggiaNew,
-            fromBuildingJoined= Loggia,
-            toBuildingJoined= LoggiaNew,
         )
     # T转角裁剪
     if bData.combo_type == con.COMBO_LOGGIA_CORNER:
@@ -638,8 +633,6 @@ def __add_loggia_intersection(fromLoggia:bpy.types.Object,
             buildingSplice.__unionCrossL(
                 fromBuilding= Loggia,
                 toBuilding= LoggiaNew,
-                fromBuildingJoined= Loggia,
-                toBuildingJoined= LoggiaNew,
             )
 
     return 
