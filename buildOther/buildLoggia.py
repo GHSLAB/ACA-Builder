@@ -11,7 +11,6 @@ from ..const import ACA_Consts as con
 from ..locale.i18n import _
 from ..data import ACA_data_obj as acaData
 from .. import buildFloor
-from ..postproc import buildingJoin
 from ..postproc import buildingSplice
 
 # 回廊延伸
@@ -19,24 +18,17 @@ def loggia_extend(contextObj:bpy.types.Object,
                   dir = 'E', # 方向：东E南N西W北S
                   ):
     # 1、准备 -----------------------
-    LoggiaJoined = None
-
     # 验证是否选中建筑
     building,bData,oData = utils.getRoot(contextObj)
     if building is None:
         utils.popMessageBox(_("请选中建筑"))
         return {'CANCELLED'}
     
-    # 找到未合并的本体
-    if bData.aca_type == con.ACA_TYPE_BUILDING_JOINED:
-        Loggia = buildingJoin.getJoinedOriginal(building)
-        LoggiaJoined = building
-    else:
-        Loggia = building
+    # 获取回廊对象（不再需要合并）
+    Loggia = building
     bData:acaData = Loggia.ACA_data
 
     # 标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向
-    # 未合并对象的标注
     if dir in ('E','W','N','S'):
         bData.loggia_sign += '/' + dir
     # 原始廊间是横版，还是竖版？
@@ -59,14 +51,6 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 控制螭吻显示
     __setLoggiaChiwen(building,dir)
 
-    # 如果未合并，开始合并
-    if LoggiaJoined is None:
-        LoggiaJoined = buildingJoin.joinBuilding(Loggia)
-
-        if LoggiaJoined is None:
-            utils.popMessageBox(_("未能合并建筑"))
-            return {'CANCELLED'}
-    
     # 2、判断转角，并生成转角 ---------------------------
     if dir in ('NW','NE','SW','SE'):
         isCorner = True
@@ -78,20 +62,20 @@ def loggia_extend(contextObj:bpy.types.Object,
         isBranch = False
     # 做L形转角
     if isCorner: 
-        LoggiaCornerJoined = __add_loggia_corner(
-            baseLoggia = LoggiaJoined,
+        LoggiaCorner = __add_loggia_corner(
+            baseLoggia = Loggia,
             dir = dir,
         )
     # 做丁字或十字交叉
     if isBranch:
-        LoggiaCornerJoined = __update_loggia_corner(
-            baseLoggia = LoggiaJoined,
+        LoggiaCorner = __update_loggia_corner(
+            baseLoggia = Loggia,
             dir = dir,
         )
     
     # 3、延伸方向的廊间生成 -----------------------
-    LoggiaNewJoined = __add_loggia_extend(
-        baseLoggia = LoggiaJoined,
+    LoggiaNew = __add_loggia_extend(
+        baseLoggia = Loggia,
         dir = dir,
     )
 
@@ -99,34 +83,26 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 注意：要在新廊间转角关联前处理，以新廊间重复自我裁剪
     if isCorner or isBranch:
         __add_loggia_intersection(
-            fromLoggia = LoggiaJoined,
-            toLoggia = LoggiaNewJoined,
-            cornerLoggia = LoggiaCornerJoined,
+            fromLoggia = Loggia,
+            toLoggia = LoggiaNew,
+            cornerLoggia = LoggiaCorner,
         )
 
     # 5、标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
     if isCorner or isBranch:
         # 转角ID
-        LoggiaCorner = buildingJoin.getJoinedOriginal(LoggiaCornerJoined)
-        cornerJData:acaData = LoggiaCornerJoined.ACA_data
         cornerData:acaData = LoggiaCorner.ACA_data
         # 新廊间ID
         childID = cornerData.combo_children.add()
-        childID.id = LoggiaNewJoined.ACA_data.aca_id
-        childID = cornerJData.combo_children.add()
-        childID.id = LoggiaNewJoined.ACA_data.aca_id
+        childID.id = LoggiaNew.ACA_data.aca_id
         if dir in ('NW','NE','SW','SE'):
             # 老廊间关联转角
             childID = cornerData.combo_children.add()
-            childID.id = LoggiaJoined.ACA_data.aca_id
-            childID = cornerJData.combo_children.add()
-            childID.id = LoggiaJoined.ACA_data.aca_id
+            childID.id = Loggia.ACA_data.aca_id
 
     # 6、标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向
-    # 已合并对象的标注
-    jData:acaData = LoggiaJoined.ACA_data
-    jData.loggia_sign = bData.loggia_sign
-    for obj in LoggiaJoined.children:
+    allChildren = utils.getChildrenHierarchy(Loggia)
+    for obj in allChildren:
         if con.BOOL_SUFFIX  in obj.name : continue
         oData:acaData = obj.ACA_data
         oData.loggia_sign = bData.loggia_sign
@@ -136,21 +112,21 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 尝试闭合廊间与廊间的碰撞
     # 可能是在一字延伸时触发
     # 也可能是经过转角时触发
-    isConnected = __connect_loggia_loggia(
-        LoggiaNewJoined,dir)
+    isConnected = __connect_loggia_loggia(LoggiaNew,dir)
 
     # 尝试闭合转角处的碰撞
     # 可能时从转角延伸到廊间，
     # 也可能时一字延伸碰撞到廊间
     if not isConnected:
         # 如果廊间已经闭合过，则不再触发转角闭合，避免修改了原来的转角
-        __connect_loggia_corner(LoggiaNewJoined,dir)
+        __connect_loggia_corner(LoggiaNew,dir)
 
     # 尝试闭合开放的转角
-    __connect_open_corner(LoggiaNewJoined,dir)
+    __connect_open_corner(LoggiaNew,dir)
 
     # 8、聚焦在新loggia
-    for obj in LoggiaNewJoined.children:
+    allChildren = utils.getChildrenHierarchy(LoggiaNew)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.focusObj(obj)
@@ -167,8 +143,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
     progress = 0
 
     # 参考廊间
-    LoggiaJoined = baseLoggia
-    Loggia = buildingJoin.getJoinedOriginal(LoggiaJoined)
+    Loggia = baseLoggia
     bData:acaData = Loggia.ACA_data
     dk = bData.DK   
 
@@ -228,8 +203,6 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
 
     # 5、生成转角 ----------------------------
     buildFloor.buildFloor(LoggiaCorner)
-    # 合并转角
-    LoggiaCornerJoined = buildingJoin.joinBuilding(LoggiaCorner)
 
     # 6、屋顶控制 ----------------------------
     # 6.1、裁剪位置
@@ -288,15 +261,17 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         name=_("转角裁剪") + con.BOOL_SUFFIX,
         location=boolCenter,
         dimension=dim,
-        parent=LoggiaCornerJoined,
+        parent=LoggiaCorner,
     )
     utils.hideObjFace(boolCube)
     utils.hideObj(boolCube)
-    for obj in LoggiaCornerJoined.children:
+    # 直接对子对象应用布尔修改器
+    allChildren = utils.getChildrenHierarchy(LoggiaCorner)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierBoolean(
-            name='Corner-Cut',
+            name=con.POSTPROC_SPLICE + '.Corner-Cut',
             object=obj,
             boolObj=boolCube,
             operation='INTERSECT',
@@ -305,12 +280,12 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
     # 6.3、45度镜像 ------------------------------------------
     diagnalObj = utils.addEmpty(
         name = _('45度镜像') + con.BOOL_SUFFIX,
-        parent = LoggiaCornerJoined,
+        parent = LoggiaCorner,
         rotation=(0,0,math.radians(45)),
         location=(0,0,0)
     )
     utils.hideObj(diagnalObj)
-    for obj in LoggiaCornerJoined.children:
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierMirror(
@@ -326,14 +301,14 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
     # 关闭进度条
     isFinished = True
 
-    return LoggiaCornerJoined
+    return LoggiaCorner
 
 # 更新转角
 # 用于在转角上做丁字或十字交叉
 def __update_loggia_corner(baseLoggia:bpy.types.Object,
                   dir=''):
-    LoggiaCornerJoined = baseLoggia
-    bData:acaData = LoggiaCornerJoined.ACA_data
+    LoggiaCorner = baseLoggia
+    bData:acaData = LoggiaCorner.ACA_data
     dk = bData.DK
     buildingH = (bData.platform_height+bData.pillar_height)
     if bData.use_dg:
@@ -349,8 +324,9 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
     if linkCount == 2:
         # 找到转角屋的所有子对象(多个分层)
         cornerObjs = []
-        for obj in LoggiaCornerJoined.children:
-            if con.BOOL_SUFFIX not in obj.name : 
+        allChildren = utils.getChildrenHierarchy(LoggiaCorner)
+        for obj in allChildren:
+            if con.BOOL_SUFFIX not in obj.name: 
                 cornerObjs.append(obj)
         if cornerObjs == []:
             raise Exception(_("无法找到转角对象"))
@@ -387,7 +363,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             name=_('丁字裁剪') + con.BOOL_SUFFIX,
             location=loc,
             dimension=dim,
-            parent=LoggiaCornerJoined,
+            parent=LoggiaCorner,
             rotation=(0,0,math.radians(45))
         )
         utils.hideObjFace(boolCube)
@@ -440,13 +416,13 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             # 旋转并交叉
             cornerCopy.rotation_euler.z += math.radians(90)
             utils.addModifierBoolean(
-                name='T-Cut',
+                name=con.POSTPROC_SPLICE + '.T-Cut',
                 object=cornerCopy,
                 boolObj=boolCube,
                 operation='INTERSECT',
             )
             utils.addModifierBoolean(
-                name='T-Cut',
+                name=con.POSTPROC_SPLICE + '.T-Cut',
                 object=cornerObj,
                 boolObj=boolCube,
                 operation='DIFFERENCE',
@@ -457,7 +433,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
         # 找到转角屋的所有子对象(多个分层)
         cornerObjs = []
         # 删除丁字复制的转角屋
-        for obj in LoggiaCornerJoined.children:
+        for obj in LoggiaCorner.children:
             if con.BOOL_SUFFIX  in obj.name : 
                 if _('丁字裁剪') in obj.name:
                     # 删除丁字裁剪
@@ -469,7 +445,10 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             if _('丁字转角') in obj.name:
                 # 删除丁字转角
                 utils.delObject(obj)
-            else:
+        # 获取所有MESH子对象
+        allChildren = utils.getChildrenHierarchy(LoggiaCorner)
+        for obj in allChildren:
+            if con.BOOL_SUFFIX not in obj.name:
                 cornerObjs.append(obj)
         if cornerObjs == []:
             raise Exception(_("无法找到转角对象"))
@@ -500,7 +479,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             mod.use_bisect_axis = (True,True,False)
             mod.use_bisect_flip_axis = (True,False,False)
 
-    return LoggiaCornerJoined
+    return LoggiaCorner
 
 # 向指定方向延伸一个廊间
 def __add_loggia_extend(baseLoggia:bpy.types.Object,
@@ -508,8 +487,7 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
                         ):
     # 1、准备 -----------------------------
     oData:acaData = baseLoggia.ACA_data
-    LoggiaJoined = baseLoggia
-    Loggia = buildingJoin.getJoinedOriginal(LoggiaJoined)
+    Loggia = baseLoggia
     bData:acaData = Loggia.ACA_data
 
     # 原始廊间是横版，还是竖版？
@@ -621,10 +599,7 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     # 260408 控制螭吻显示
     __setLoggiaChiwen(LoggiaNew,dir)
 
-    # 6、合并 ------------------------------------
-    LoggiaNewJoined = buildingJoin.joinBuilding(LoggiaNew)
-
-    # 7、裁剪 ------------------------------------
+    # 6、裁剪 ------------------------------------
     dk = bData.DK
 
     # 裁剪高度
@@ -680,31 +655,30 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
         dimension=(bData.x_total+buildingEave,
                    buildingDepth,
                    buildingH),
-        parent=LoggiaNewJoined,
+        parent=LoggiaNew,
     )
     utils.hideObjFace(boolCube)
     utils.hideObj(boolCube)
-    for obj in LoggiaNewJoined.children:
+    # 直接对子对象应用布尔修改器
+    allChildren = utils.getChildrenHierarchy(LoggiaNew)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierBoolean(
-            name='EaveA-Cut',
+            name=con.POSTPROC_SPLICE + '.EaveA-Cut',
             object= obj,
             boolObj=boolCube,
             operation='INTERSECT'
         )
-    return LoggiaNewJoined
+    return LoggiaNew
 
 # 转角处相邻廊间的屋顶裁剪
 def __add_loggia_intersection(fromLoggia:bpy.types.Object,
                               toLoggia:bpy.types.Object,
                               cornerLoggia:bpy.types.Object,):
-    LoggiaJoined = fromLoggia
-    Loggia = buildingJoin.getJoinedOriginal(LoggiaJoined)
-    LoggiaNewJoined = toLoggia
-    LoggiaNew = buildingJoin.getJoinedOriginal(LoggiaNewJoined)
-    LoggiaCornerJoined = cornerLoggia
-    LoggiaCorner = buildingJoin.getJoinedOriginal(LoggiaCornerJoined)
+    Loggia = fromLoggia
+    LoggiaNew = toLoggia
+    LoggiaCorner = cornerLoggia
 
     bData:acaData = Loggia.ACA_data
     # L转角的两个廊间裁剪
@@ -712,8 +686,8 @@ def __add_loggia_intersection(fromLoggia:bpy.types.Object,
         buildingSplice.__unionCrossL(
             fromBuilding= Loggia,
             toBuilding= LoggiaNew,
-            fromBuildingJoined= LoggiaJoined,
-            toBuildingJoined= LoggiaNewJoined,
+            fromBuildingJoined= Loggia,
+            toBuildingJoined= LoggiaNew,
         )
     # T转角裁剪
     if bData.combo_type == con.COMBO_LOGGIA_CORNER:
@@ -722,14 +696,11 @@ def __add_loggia_intersection(fromLoggia:bpy.types.Object,
         # 与转角每个相连廊间做裁剪
         for linkLoggia in linkLoggiaList:
             Loggia = utils.getObjByID(linkLoggia.id)
-            LoggiaJoined = utils.getObjByID(
-                linkLoggia.id,
-                aca_type=con.ACA_TYPE_BUILDING_JOINED)
             buildingSplice.__unionCrossL(
                 fromBuilding= Loggia,
                 toBuilding= LoggiaNew,
-                fromBuildingJoined= LoggiaJoined,
-                toBuildingJoined= LoggiaNewJoined,
+                fromBuildingJoined= Loggia,
+                toBuildingJoined= LoggiaNew,
             )
 
     return 
@@ -737,8 +708,7 @@ def __add_loggia_intersection(fromLoggia:bpy.types.Object,
 # 原廊间的裁剪
 def __cut_base_loggia(baseLoggia:bpy.types.Object,
                       dir):
-    LoggiaJoined = baseLoggia
-    Loggia = buildingJoin.getJoinedOriginal(LoggiaJoined)
+    Loggia = baseLoggia
     bData:acaData = Loggia.ACA_data
     dk = bData.DK
 
@@ -788,15 +758,17 @@ def __cut_base_loggia(baseLoggia:bpy.types.Object,
         dimension=(bData.x_total+buildingEave,
                 buildingDepth,
                 buildingH),
-        parent=LoggiaJoined,
+        parent=Loggia,
     )
     utils.hideObjFace(boolCube)
     utils.hideObj(boolCube)
-    for obj in LoggiaJoined.children:
+    # 直接对子对象应用布尔修改器
+    allChildren = utils.getChildrenHierarchy(Loggia)
+    for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
         utils.addModifierBoolean(
-            name='EaveB-Cut',
+            name=con.POSTPROC_SPLICE + '.EaveB-Cut',
             object= obj,
             boolObj=boolCube,
             operation='INTERSECT'
@@ -804,8 +776,8 @@ def __cut_base_loggia(baseLoggia:bpy.types.Object,
     return
 
 # 转角闭合判断，做转角时连接廊间和廊间
-def __connect_loggia_loggia(LoggiaNewJoined:bpy.types.Object,dir):
-    bData:acaData = LoggiaNewJoined.ACA_data
+def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
+    bData:acaData = LoggiaNew.ACA_data
 
     # 一字廊间撞转角
     if dir == 'N': dir2 = 'S'
@@ -813,7 +785,7 @@ def __connect_loggia_loggia(LoggiaNewJoined:bpy.types.Object,dir):
     if dir == 'W': dir2 = 'E'
     if dir == 'E': dir2 = 'W'
     # L廊间撞转角
-    if LoggiaNewJoined.rotation_euler.z == 0:
+    if LoggiaNew.rotation_euler.z == 0:
         if dir in ('NW','SW'): 
             dir = 'W'
             dir2 = 'E'
@@ -828,102 +800,97 @@ def __connect_loggia_loggia(LoggiaNewJoined:bpy.types.Object,dir):
             dir = 'S'
             dir2 = 'N'
 
-    # 找到合并目录
-    JoinedColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT_JOINED]
+    # 找到根目录
+    RootColl:bpy.types.Collection = \
+        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
     connectObj = None
     # 遍历根目录下的每个建筑
-    for joinedObj in JoinedColl.objects:
+    for loggiaObj in RootColl.objects:
         # 跳过新建的廊间
-        if joinedObj == LoggiaNewJoined: continue
+        if loggiaObj == LoggiaNew: continue
 
-        # 仅遍历合并的廊间
-        if joinedObj.ACA_data.combo_type != con.COMBO_LOGGIA:
+        # 仅遍历廊间
+        if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA:
             continue
 
         # 只取3位小数，否则无法比较
-        joinedLoc = utils.round_vector(joinedObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNewJoined.location)
-        distance = utils.getVectorDistance(joinedLoc,newLoggiaLoc)
+        loggiaLoc = utils.round_vector(loggiaObj.location)
+        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
+        distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
         roomdis = bData.x_total
         # 判断新廊间与现有廊间是否接近（面阔宽度）
         if distance - roomdis < 0.001:
             # 判断该廊间是否为已连接的相邻廊间
             if dir == 'W':
                 # 想左延伸时，相连廊间在右侧
-                if joinedLoc.x > newLoggiaLoc.x and joinedLoc.y == newLoggiaLoc.y:
+                if loggiaLoc.x > newLoggiaLoc.x and loggiaLoc.y == newLoggiaLoc.y:
                     continue
             if dir == 'E':
                 # 想右延伸时，相连廊间在左侧
-                if joinedLoc.x < newLoggiaLoc.x and joinedLoc.y == newLoggiaLoc.y:
+                if loggiaLoc.x < newLoggiaLoc.x and loggiaLoc.y == newLoggiaLoc.y:
                     continue
             if dir == 'N':
                 # 想上延伸时，相连廊间在下侧
-                if joinedLoc.y < newLoggiaLoc.y and joinedLoc.x == newLoggiaLoc.x:
+                if loggiaLoc.y < newLoggiaLoc.y and loggiaLoc.x == newLoggiaLoc.x:
                     continue
             if dir == 'S':
                 # 想下延伸时，相连廊间在上侧
-                if joinedLoc.y > newLoggiaLoc.y and joinedLoc.x == newLoggiaLoc.x:
+                if loggiaLoc.y > newLoggiaLoc.y and loggiaLoc.x == newLoggiaLoc.x:
                     continue
-            connectObj = joinedObj
+            connectObj = loggiaObj
             break
     if connectObj is None: return
     # print("找到待闭合廊间：" + connectObj.name)
 
     # 廊间接头处裁剪
-    __cut_base_loggia(LoggiaNewJoined,dir)
+    __cut_base_loggia(LoggiaNew,dir)
     __cut_base_loggia(connectObj,dir2)
     
     # 新廊间继承重叠廊间的标识
     connected_sign = connectObj.ACA_data.loggia_sign
-    new_sign =  LoggiaNewJoined.ACA_data.loggia_sign
+    new_sign =  LoggiaNew.ACA_data.loggia_sign
 
-    LoggiaNewJoined.ACA_data['loggia_sign'] += connected_sign
-    newLoggia = buildingJoin.getJoinedOriginal(LoggiaNewJoined)
-    newLoggia.ACA_data['loggia_sign'] += connected_sign
-
+    LoggiaNew.ACA_data['loggia_sign'] += connected_sign
     connectObj.ACA_data['loggia_sign'] += new_sign
-    connectOrg = buildingJoin.getJoinedOriginal(connectObj)
-    connectOrg.ACA_data['loggia_sign'] += new_sign
 
     # 重新处理螭吻的显示
-    __setLoggiaChiwen(LoggiaNewJoined,dir)
+    __setLoggiaChiwen(LoggiaNew,dir)
     __setLoggiaChiwen(connectObj,dir)
 
     # print("廊间与廊间的闭合")
     return True
 
 # 延伸时，尝试连接廊间和转角
-def __connect_loggia_corner(LoggiaNewJoined:bpy.types.Object,
+def __connect_loggia_corner(LoggiaNew:bpy.types.Object,
                             dir):
-    bData:acaData = LoggiaNewJoined.ACA_data
+    bData:acaData = LoggiaNew.ACA_data
     
-    # 找到合并目录
-    JoinedColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT_JOINED]
-    LoggiaCornerJoined = None
+    # 找到根目录
+    RootColl:bpy.types.Collection = \
+        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
+    LoggiaCorner = None
     # 遍历根目录下的每个建筑
-    for joinedObj in JoinedColl.objects:
+    for loggiaObj in RootColl.objects:
         # 跳过新建的廊间
-        if joinedObj == LoggiaNewJoined: continue
+        if loggiaObj == LoggiaNew: continue
 
-        # 仅遍历合并的转角
-        if joinedObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
+        # 仅遍历转角
+        if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
             continue
 
         # 只取3位小数，否则无法比较
-        joinedLoc = utils.round_vector(joinedObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNewJoined.location)
+        loggiaLoc = utils.round_vector(loggiaObj.location)
+        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
         # 判断新廊间与转角是否接近（面阔/2+进深/2）
-        distance = utils.getVectorDistance(joinedLoc,newLoggiaLoc)
+        distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
         roomdis = bData.x_total/2 + bData.y_total/2
         if abs(distance - roomdis) < 0.001:
-            LoggiaCornerJoined = joinedObj
+            LoggiaCorner = loggiaObj
             break
-    if LoggiaCornerJoined is None: return
+    if LoggiaCorner is None: return
 
     # 如果廊间和转角已经连接，则无需后续处理
-    cornerData:acaData = LoggiaCornerJoined.ACA_data
+    cornerData:acaData = LoggiaCorner.ACA_data
     for linkLoggia in cornerData.combo_children:
         if linkLoggia.id == bData.aca_id:
             return None
@@ -935,106 +902,101 @@ def __connect_loggia_corner(LoggiaNewJoined:bpy.types.Object,
     if dir == 'W': dir2 = 'E'
     if dir == 'E': dir2 = 'W'
     # L廊间撞转角
-    if LoggiaCornerJoined.rotation_euler.z == 0:
+    if LoggiaCorner.rotation_euler.z == 0:
         if dir in ('NW','SW'): dir2 = 'W'
         if dir in ('NE','SE'): dir2 = 'E'
     else:
         if dir in ('NW','NE'): dir2 = 'N'
         if dir in ('SW','SE'): dir2 = 'S'
-    LoggiaCornerJoined = __update_loggia_corner(
-        baseLoggia = LoggiaCornerJoined,
+    LoggiaCorner = __update_loggia_corner(
+        baseLoggia = LoggiaCorner,
         dir = dir2
     )
 
     # 新廊间的更新
-    __cut_base_loggia(LoggiaNewJoined,dir)
+    __cut_base_loggia(LoggiaNew,dir)
 
     # 新廊间屋顶碰撞
     __add_loggia_intersection(
-            fromLoggia = LoggiaCornerJoined,
-            toLoggia = LoggiaNewJoined,
-            cornerLoggia = LoggiaCornerJoined,
+            fromLoggia = LoggiaCorner,
+            toLoggia = LoggiaNew,
+            cornerLoggia = LoggiaCorner,
         )
     
     # 追加转角的相邻标识
-    LoggiaCorner = buildingJoin.getJoinedOriginal(LoggiaCornerJoined)
     LoggiaCorner.ACA_data['loggia_sign'] += '/' + dir2
-    LoggiaNew = buildingJoin.getJoinedOriginal(LoggiaNewJoined)
     LoggiaNew.ACA_data['loggia_sign'] += '/' + dir
 
     # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
-    cornerJData:acaData = LoggiaCornerJoined.ACA_data
     cornerData:acaData = LoggiaCorner.ACA_data
     # 新廊间ID
     childID = cornerData.combo_children.add()
-    childID.id = LoggiaNewJoined.ACA_data.aca_id
-    childID = cornerJData.combo_children.add()
-    childID.id = LoggiaNewJoined.ACA_data.aca_id
+    childID.id = LoggiaNew.ACA_data.aca_id
 
     # print("廊间与转角的闭合")
-    return LoggiaCornerJoined
+    return LoggiaCorner
 
 # 尝试连接开放的转角
-def __connect_open_corner(LoggiaNewJoined:bpy.types.Object,
+def __connect_open_corner(LoggiaNew:bpy.types.Object,
                             dir):
-    bData:acaData = LoggiaNewJoined.ACA_data
+    bData:acaData = LoggiaNew.ACA_data
     
-    # 找到合并目录
-    JoinedColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT_JOINED]
+    # 找到根目录
+    RootColl:bpy.types.Collection = \
+        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
     LoggiaOpenCorner = None
     # 遍历根目录下的每个建筑
-    for joinedObj in JoinedColl.objects:
+    for loggiaObj in RootColl.objects:
         # 跳过新建的廊间
-        if joinedObj == LoggiaNewJoined: continue
-        # 仅遍历合并的廊间
-        if joinedObj.ACA_data.combo_type != con.COMBO_LOGGIA:
+        if loggiaObj == LoggiaNew: continue
+        # 仅遍历廊间
+        if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA:
             continue
         # 只取3位小数，否则无法比较
-        joinedLoc = utils.round_vector(joinedObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNewJoined.location)
+        loggiaLoc = utils.round_vector(loggiaObj.location)
+        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
 
         # 判断新廊间与转角是否接近（面阔/2+进深/2）
-        distance = utils.getVectorDistance(joinedLoc,newLoggiaLoc)
+        distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
         roomdis = (bData.x_total/2 + bData.y_total/2)*1.414
         if abs(distance - roomdis) < 0.001:
             # 再进一步判断相邻廊间之间是否已经存在转角
             hasCorner = False
-            for cornerObj in JoinedColl.objects:
+            for cornerObj in RootColl.objects:
                 if cornerObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
                     continue # 只检查转角，其他跳过
-                if (cornerObj.location.x == joinedObj.location.x
-                    and cornerObj.location.y == LoggiaNewJoined.location.y):
+                if (cornerObj.location.x == loggiaObj.location.x
+                    and cornerObj.location.y == LoggiaNew.location.y):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
-                if (cornerObj.location.y == joinedObj.location.y
-                    and cornerObj.location.x == LoggiaNewJoined.location.x):
+                if (cornerObj.location.y == loggiaObj.location.y
+                    and cornerObj.location.x == LoggiaNew.location.x):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
             
             # 如果未找到相连的转角，找到需闭合廊间
             if not hasCorner:
-                LoggiaOpenCorner = joinedObj
+                LoggiaOpenCorner = loggiaObj
                 break # 命中退出循环
 
     if LoggiaOpenCorner is None: return
     # print("找到待闭合转角，廊间名称为：" + LoggiaOpenCorner.name)
 
     dirNext = None
-    if joinedLoc.x > newLoggiaLoc.x and joinedLoc.y > newLoggiaLoc.y:
+    if loggiaLoc.x > newLoggiaLoc.x and loggiaLoc.y > newLoggiaLoc.y:
         dirNext = 'NE'
-    if joinedLoc.x > newLoggiaLoc.x and joinedLoc.y < newLoggiaLoc.y:
+    if loggiaLoc.x > newLoggiaLoc.x and loggiaLoc.y < newLoggiaLoc.y:
         dirNext = 'SE'
-    if joinedLoc.x < newLoggiaLoc.x and joinedLoc.y < newLoggiaLoc.y:
+    if loggiaLoc.x < newLoggiaLoc.x and loggiaLoc.y < newLoggiaLoc.y:
         dirNext = 'SW'
-    if joinedLoc.x < newLoggiaLoc.x and joinedLoc.y > newLoggiaLoc.y:
+    if loggiaLoc.x < newLoggiaLoc.x and loggiaLoc.y > newLoggiaLoc.y:
         dirNext = 'NW'
 
     # 做L形转角
-    LoggiaCornerJoined = __add_loggia_corner(
-        baseLoggia = LoggiaNewJoined,
+    LoggiaCorner = __add_loggia_corner(
+        baseLoggia = LoggiaNew,
         dir = dirNext,
     )
 
@@ -1054,9 +1016,9 @@ def __connect_open_corner(LoggiaNewJoined:bpy.types.Object,
 
     # 转角屋顶裁剪 ---------------------------
     __add_loggia_intersection(
-            fromLoggia = LoggiaNewJoined,
+            fromLoggia = LoggiaNew,
             toLoggia = LoggiaOpenCorner,
-            cornerLoggia = LoggiaCornerJoined,
+            cornerLoggia = LoggiaCorner,
         )
     
     # 相邻廊间的标注
@@ -1086,17 +1048,14 @@ def __connect_open_corner(LoggiaNewJoined:bpy.types.Object,
         if dirNext == 'SE':
             signA = 'E'
             signB = 'N'
-    LoggiaNew = buildingJoin.getJoinedOriginal(LoggiaNewJoined)
     LoggiaNew.ACA_data['loggia_sign'] += '/' + signA
-    LoggiaOpen = buildingJoin.getJoinedOriginal(LoggiaOpenCorner)
-    LoggiaOpen.ACA_data['loggia_sign'] += '/' + signB
+    LoggiaOpenCorner.ACA_data['loggia_sign'] += '/' + signB
 
     return
 
 # 设置回廊的螭吻显示状态
 def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
     building,bData,oData = utils.getRoot(Loggia)
-    isUnjoined = False
 
     # 如果不是庑殿、歇山、硬山、悬山，则不涉及螭吻的设置
     if bData.roof_style not in (con.ROOF_WUDIAN,
@@ -1105,16 +1064,7 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
                          con.ROOF_YINGSHAN):
         return
 
-    # 判断回廊是否已经合并
-    if bData.aca_type == con.ACA_TYPE_BUILDING_JOINED:
-        # 临时取消合并
-        Loggia = buildingJoin.undoJoin(building)
-        # 记录取消合并，后续重新合并
-        isUnjoined = True
-    else:
-        Loggia = building
-
-    # 根据回廊可扩展性，觉得螭吻的显示
+    # 根据回廊可扩展性，决定螭吻的显示
     zRot = Loggia.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
         or abs(zRot - math.radians(180)) < 0.001):
@@ -1199,8 +1149,4 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         
         # 删除原螭吻
         utils.delObject(chiwenObj)
-
-    # 重新合并
-    if isUnjoined:
-        Loggia = buildingJoin.joinBuilding(Loggia)
    
