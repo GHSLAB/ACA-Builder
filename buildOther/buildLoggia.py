@@ -395,7 +395,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             loc = Vector((0,
                         0,
                         buildingH/2)) + locAdj
-            mod = cornerObj.modifiers.get('Corner-Cut')
+            mod = cornerObj.modifiers.get(con.POSTPROC_SPLICE+'.Corner-Cut')
             cornerBoolCube:bpy.types.Object = mod.object
             cornerBoolCube.dimensions = dim
             cornerBoolCube.location = loc
