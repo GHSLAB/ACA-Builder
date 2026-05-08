@@ -12,8 +12,10 @@ from ..locale.i18n import _
 from ..data import ACA_data_obj as acaData
 from .. import buildFloor
 from ..postproc import buildingSplice
+from ..tools.boundbox import update_boundbox
 
 # 回廊延伸
+@update_boundbox
 def loggia_extend(contextObj:bpy.types.Object,
                   dir = 'E', # 方向：东E南N西W北S
                   ):
