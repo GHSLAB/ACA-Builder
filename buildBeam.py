@@ -759,7 +759,10 @@ def __buildPurlin(buildingObj:bpy.types.Object,purlin_pos):
     for obj in purlinFrameList:
         mat.paint(obj,con.M_BEAM_NOPAINT)
     # 合并桁对象
-    purlinFrameObj = utils.joinObjects(purlinFrameList,_('桁架'))      
+    purlinFrameObj = utils.joinObjects(purlinFrameList,_('桁架'))
+    utils.applyTransform(purlinFrameObj,
+                         use_location=True,
+                         use_rotation=True)
     return
 
 # 檐桁为了便于彩画贴图，按开间逐一生成
@@ -1536,6 +1539,9 @@ def __buildBeam(buildingObj:bpy.types.Object,purlin_pos):
         # 合并
         beamSetObj = utils.joinObjects(
             beamObjects,newName=_('梁架'))
+        utils.applyTransform(beamSetObj,
+                             use_location=True,
+                             use_rotation=True)
         # 倒角
         utils.addModifierBevel(beamSetObj,con.BEVEL_HIGH)
     else:

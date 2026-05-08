@@ -3138,6 +3138,8 @@ def buildTile(buildingObj: bpy.types.Object):
     #     utils.delObject(tileGrid_lr)
 
     tileJoin = utils.joinObjects(tileParts,newName=_('瓦作'))
+    # 将原点置于root中心，否则回廊转角旋转时错误
+    utils.applyTransform(tileJoin,use_location=True)
 
     # 重新聚焦根节点
     utils.focusObj(tileJoin)

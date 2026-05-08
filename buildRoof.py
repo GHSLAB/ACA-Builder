@@ -3024,8 +3024,11 @@ def __buildRafterForAll(buildingObj:bpy.types.Object,purlin_pos):
         boardColl = boardRootObj.users_collection[0]
         boardColl.objects.link(wangbanSet)
 
-        # 260415 应用join带来的旋转，导致的cube project异常
-        utils.applyTransform(wangbanSet,use_rotation=True)
+        utils.applyTransform(wangbanSet,
+            # 260415 应用join带来的旋转，导致的cube project异常
+            use_rotation=True,
+            # 260508 应用location，导致回廊转角旋转异常
+            use_location=True)
         # 设置材质
         mat.paint(wangbanSet,con.M_WANGBAN)
     
@@ -4229,8 +4232,12 @@ def buildRoof(buildingObj:bpy.types.Object):
         and bData.is_showRafter):
         rafterFrame = utils.joinObjects(
             rafterRootObj.children,newName='椽架')
-        # 260427 椽架层合并后默认有椽子的旋转，导致计算boundbox时出错，需要应用
-        utils.applyTransform(rafterFrame,use_rotation=True)
+        
+        utils.applyTransform(rafterFrame,
+            # 260427 椽架层合并后默认有椽子的旋转，导致计算boundbox时出错，需要应用
+            use_rotation=True,
+            # 260508 应用位置，否则回廊转角旋转异常
+            use_location=True,)
     
     utils.focusObj(buildingObj)
     return {'FINISHED'}
