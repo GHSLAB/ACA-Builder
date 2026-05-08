@@ -1518,8 +1518,9 @@ def __addGeshan(kankuangObj:bpy.types.Object):
                                    geshanBaseObj.location.y,
                                    geshanBaseObj.location.z))
         # 右1
-        geshanR = utils.copySimplyObject(geshanL)
+        geshanR = utils.copySimplyObject(geshanBaseObj,singleUser=True)
         geshanR.scale.x = -1
+        utils.applyTransform(geshanR,use_scale=True)
         geshanR.location = Vector((-geshanX,
                                    geshanBaseObj.location.y,
                                    geshanBaseObj.location.z))
