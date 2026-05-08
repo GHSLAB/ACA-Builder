@@ -21,10 +21,24 @@ def update_boundbox(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         result = func(*args, **kwargs)
-        buildingObj = None
-        # 找到单体建筑
+
+        obj = None
+
+        # 查找第一个普通参数
         if args and hasattr(args[0], 'ACA_data'):
-            buildingObj,bData,oData = utils.getRoot(args[0])
+            obj = args[0]
+        # 查找第一个关键字参数
+        elif kwargs:
+            first_value = next(iter(kwargs.values()))
+            if hasattr(first_value, 'ACA_data'):
+                obj = first_value
+        
+        # 第一个参数中找不到建筑，退出
+        if obj is None:
+            return result
+        
+        # 查找建筑根节点
+        buildingObj,bData,oData = utils.getRoot(obj)
         
         # 显示建筑边框
         if buildingObj is not None:
