@@ -2984,6 +2984,7 @@ def __unionExtend(fromBuilding:bpy.types.Object,
         buildingDepth += bData.dg_extend * 2
     buildingDepth += con.SPLICE_DEPTH_EXT_DK*dk
 
+    # 一、裁剪原廊间（fromBuilding）------------------------------------
     # 判断建筑方向
     zRot = fromBuilding.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
@@ -3005,8 +3006,7 @@ def __unionExtend(fromBuilding:bpy.types.Object,
             dir = 'N'
         else:
             dir = 'S'
-
-    # 一、裁剪原廊间（fromBuilding）------------------------------------
+            
     offset = buildingEave/2
     if isWE:
         if dir == 'E':
@@ -3042,6 +3042,26 @@ def __unionExtend(fromBuilding:bpy.types.Object,
         )
 
     # 二、裁剪新廊间（toBuilding）------------------------------------
+    # 判断建筑方向
+    zRot = toBuilding.rotation_euler.z
+    if (abs(zRot - math.radians(0)) < 0.001
+        or abs(zRot - math.radians(180)) < 0.001):
+        isWE = True
+    else:
+        isWE = False
+
+    # 判断拼接方向
+    if isWE:
+        if fromLoc.x < toLoc.x:
+            dir = 'E'
+        else:
+            dir = 'W'
+    else:
+        if fromLoc.y < toLoc.y:
+            dir = 'N'
+        else:
+            dir = 'S'
+    
     offset = buildingEave/2
     if isWE:
         if dir == 'E':
