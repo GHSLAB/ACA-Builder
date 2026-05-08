@@ -163,7 +163,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
     LoggiaCorner = buildFloor.__addBuildingRoot(_('回廊转角'))
     # 从回廊同步设置
     from ..postproc import buildingCombo
-    buildingCombo.__syncData(
+    buildingCombo.syncData(
         fromBuilding=Loggia,
         toBuilding=LoggiaCorner,
     )
