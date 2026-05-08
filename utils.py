@@ -4491,3 +4491,43 @@ def getBaseName(name:str):
     # 去除.001,.002等后缀
     import re
     return re.sub(r'\.\d{3}$', '', name)
+
+def getObjectsBounds(objects: list) -> dict:
+    """
+    获取一组对象的边界盒
+    
+    参数:
+        objects: 对象列表
+        
+    返回:
+        包含 min, max, center, dimension 的字典，或 None
+    """
+    if not objects:
+        return None
+    
+    # 初始化最小/最大坐标
+    min_co = Vector((float('inf'), float('inf'), float('inf')))
+    max_co = Vector((float('-inf'), float('-inf'), float('-inf')))
+    
+    for obj in objects:
+        obj: bpy.types.Object
+        # 获取对象的世界坐标边界
+        for corner in obj.bound_box:
+            world_corner = obj.matrix_world @ Vector(corner)
+            min_co.x = min(min_co.x, world_corner.x)
+            min_co.y = min(min_co.y, world_corner.y)
+            min_co.z = min(min_co.z, world_corner.z)
+            max_co.x = max(max_co.x, world_corner.x)
+            max_co.y = max(max_co.y, world_corner.y)
+            max_co.z = max(max_co.z, world_corner.z)
+    
+    # 计算中心和尺寸
+    center = (min_co + max_co) / 2
+    dimension = max_co - min_co
+    
+    return {
+        'min': min_co,
+        'max': max_co,
+        'center': center,
+        'dimension': dimension,
+    }

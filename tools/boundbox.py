@@ -58,18 +58,13 @@ def fitBoundBox(boundObj:bpy.types.Object):
     if not all_children:
         return
     
-    # 最小坐标
-    min_co = Vector((float('inf'), float('inf'), float('inf')))
-    # 最大坐标
-    max_co = Vector((float('-inf'), float('-inf'), float('-inf')))
+    # 使用utils.getObjectsBound获取边界盒
+    bounds = utils.getObjectsBounds(all_children)
+    if bounds is None:
+        return
     
-    # 找到最大边框坐标
-    for child in all_children:
-        for corner in child.bound_box:
-            global_corner = child.matrix_world @ Vector(corner)
-            for i in range(3):
-                min_co[i] = min(min_co[i], global_corner[i])
-                max_co[i] = max(max_co[i], global_corner[i])
+    min_co = bounds['min']
+    max_co = bounds['max']
     
     # 转换为局部坐标
     combo_matrix_inv = boundObj.matrix_world.inverted()

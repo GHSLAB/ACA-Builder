@@ -72,12 +72,15 @@ def addSection(buildingObj: bpy.types.Object,
                 break
     
     # 3、为每一层创建布尔对象并应用剖视 -----------------------
+    # 聚焦在当前目录中
+    utils.focusCollByObj(buildingObj)
+
     for layerName, objects in layerObjects.items():
         if not objects:
             continue
         
         # 获取该层的边界盒
-        layerBounds = __getLayerBounds(objects)
+        layerBounds = utils.getObjectsBounds(objects)
         if layerBounds is None:
             continue
         
@@ -119,46 +122,6 @@ def addSection(buildingObj: bpy.types.Object,
     utils.focusObj(buildingObj)
     return
 
-def __getLayerBounds(objects: list) -> dict:
-    """
-    获取一组对象的边界盒
-    
-    参数:
-        objects: 对象列表
-        
-    返回:
-        包含 min, max, center, dimension 的字典，或 None
-    """
-    if not objects:
-        return None
-    
-    # 初始化最小/最大坐标
-    min_co = Vector((float('inf'), float('inf'), float('inf')))
-    max_co = Vector((float('-inf'), float('-inf'), float('-inf')))
-    
-    for obj in objects:
-        obj: bpy.types.Object
-        # 获取对象的世界坐标边界
-        for corner in obj.bound_box:
-            world_corner = obj.matrix_world @ Vector(corner)
-            min_co.x = min(min_co.x, world_corner.x)
-            min_co.y = min(min_co.y, world_corner.y)
-            min_co.z = min(min_co.z, world_corner.z)
-            max_co.x = max(max_co.x, world_corner.x)
-            max_co.y = max(max_co.y, world_corner.y)
-            max_co.z = max(max_co.z, world_corner.z)
-    
-    # 计算中心和尺寸
-    center = (min_co + max_co) / 2
-    dimension = max_co - min_co
-    
-    return {
-        'min': min_co,
-        'max': max_co,
-        'center': center,
-        'dimension': dimension,
-    }
-
 def __createLayerBoolCube(buildingObj: bpy.types.Object,
                           layerName: str,
                           bounds: dict,
@@ -179,7 +142,7 @@ def __createLayerBoolCube(buildingObj: bpy.types.Object,
     sectionDim = bounds['dimension'] * Vector((1.1, 1.1, 1.1))
     
     # 创建布尔对象
-    boolName = _('剖视') + '.' + layerName + con.BOOL_SUFFIX
+    boolName = con.POSTPROC_SECTION + '.' + layerName + con.BOOL_SUFFIX
     boolObj = utils.addCube(
         name=boolName,
         dimension=sectionDim,
@@ -647,4 +610,7 @@ def delSection(obj: bpy.types.Object):
     # 取消剖视状态
     bData = obj.ACA_data
     bData['sectionPlan'] = None
+
+    # 聚焦在当前建筑
+    utils.focusObj(obj)
     return
