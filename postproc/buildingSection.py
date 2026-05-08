@@ -15,8 +15,6 @@ from .. import texture as mat
 def addSection(buildingObj:bpy.types.Object,
                sectionPlan='X+'):
     bData = buildingObj.ACA_data
-    # 剖视修改器名称，便于找回
-    sectionModName = 'Section'
     
     joinedObj = None
     # 1、验证是否合并？是否剖视？ -----------------------
@@ -63,7 +61,7 @@ def addSection(buildingObj:bpy.types.Object,
     for sectionObj in sectionObjs:
         # 1、清除老的bool ---------------------------
         # 确认该对象是否已经有boolean
-        mod = sectionObj.modifiers.get(sectionModName)
+        mod = sectionObj.modifiers.get(con.POSTPROC_SECTION)
         # 已有boolean的删除boolCube和modifier
         if mod != None:
             # 删除布尔对象
@@ -104,7 +102,7 @@ def addSection(buildingObj:bpy.types.Object,
         if boolPlan['bool']:
             # 添加boolean
             utils.addModifierBoolean(
-                name=sectionModName,
+                name=con.POSTPROC_SECTION,
                 object=sectionObj,
                 boolObj=boolObj,
                 operation=boolPlan['operation'],
