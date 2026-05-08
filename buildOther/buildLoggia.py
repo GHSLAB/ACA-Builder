@@ -517,8 +517,7 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     # 仅一字延伸需要裁剪原廊间
     # L转角在生成转角时已经裁剪过一次，不要重复裁剪
     # 另外，如果是从转角做T字或X字延伸，也不需要对转角进行裁剪
-    if (not isCorner and not isBranch):
-        __cut_base_loggia(baseLoggia,dir)
+    # 注：裁剪逻辑已迁移到 buildingSplice.__unionExtend 中
 
     # 3、向延伸方向复制 --------------------------------
     LoggiaColl = Loggia.users_collection[0]
@@ -599,77 +598,14 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     # 260408 控制螭吻显示
     __setLoggiaChiwen(LoggiaNew,dir)
 
-    # 6、裁剪 ------------------------------------
-    dk = bData.DK
-
-    # 裁剪高度
-    buildingH = (bData.platform_height+bData.pillar_height)
-    if bData.use_dg:
-        buildingH += bData.dg_height
-    buildingH += bData.y_total / 2
-    buildingH += con.SPLICE_HEIGHT_EXT_DK*dk # 保险高度
-
-    # 裁剪宽度
-    buildingEave = 20*dk # 悬山出际
-
-    # 裁剪深度
-    buildingDepth = bData.y_total
-    # 加前后出檐
-    buildingDepth += (con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk)*2
-    # 加斗栱出檐
-    if bData.use_dg:
-        buildingDepth += bData.dg_extend * 2
-    # 加保留宽度(防止裁剪到瓦作)
-    buildingDepth += con.SPLICE_DEPTH_EXT_DK*dk
-
-    # 定位
-    offset = buildingEave/2
-    # 根据新延伸的回廊的横竖，判断裁剪偏移
-    if dir in ('N','S','W','E'):
-        # 一字延伸不改变方向
-        isWENew = isWE
-    else:
-        # 转角改变了方向
-        isWENew = not isWE
-    # 如果为分支，已经旋转了参考廊间，之间按延伸方向判断即可
-    if isBranch:
-        if dir in ('W','E'):
-            isWENew = True
-        else:
-            isWENew = False
-    if isWENew:
-        # 水平建筑，旋转为0，E为+x
-        if 'E' in dir:
-            boolX = offset
-        else:
-            boolX = -offset
-    else:
-        # 垂直建筑，旋转为90，N为+x
-        if 'N' in dir:
-            boolX = offset
-        else:
-            boolX = -offset
-    boolCube = utils.addCube(
-        name=_("出檐A裁剪") + con.BOOL_SUFFIX,
-        location=Vector((boolX,0,buildingH/2)),
-        dimension=(bData.x_total+buildingEave,
-                   buildingDepth,
-                   buildingH),
-        parent=LoggiaNew,
-    )
-    utils.hideObjFace(boolCube)
-    utils.hideObj(boolCube)
-    # 直接对子对象应用布尔修改器
-    allChildren = utils.getChildrenHierarchy(LoggiaNew)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE + '.EaveA-Cut',
-            object= obj,
-            boolObj=boolCube,
-            operation='INTERSECT'
+    # 6、调用 buildingSplice 进行拼接裁剪 --------------------
+    # 仅一字延伸需要做拼接裁剪
+    if (not isCorner and not isBranch):
+        buildingSplice.addSplice(
+            fromBuilding=Loggia,
+            toBuilding=LoggiaNew,
         )
+
     return LoggiaNew
 
 # 转角处相邻廊间的屋顶裁剪

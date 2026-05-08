@@ -38,7 +38,14 @@ def addSplice(fromBuilding:bpy.types.Object,
     utils.focusCollByObj(comboObj)
 
     # 3、执行拼接 -------------------------------------
-    if spliceType == 'goulianda':
+    if spliceType == 'extend':
+        utils.outputMsg(_("拼接建筑：回廊延伸..."))
+        result = __unionExtend(
+            fromBuilding,
+            toBuilding,
+            comboObj,
+        )
+    elif spliceType == 'goulianda':
         utils.outputMsg(_("拼接建筑：勾连搭..."))
         result = __unionGoulianda(
             fromBuilding,
@@ -171,9 +178,23 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
     mainRot = toBuilding.rotation_euler.z
     angleDiff = abs(baoshaRot - mainRot)
 
-    # 方案一：勾连搭 ------------------------------
+    # 方案一：回廊延伸 ------------------------------
+    # 两个建筑采用相同的模版，在一条直线上，旋转角度相同，中心距离小于两个建筑x_total和的一半
+    if (bData.template_name == mData.template_name
+        and angleDiff < 0.001
+        ):
+        # 计算中心距离
+        distance = utils.getVectorDistance(fromLoc, toLoc)
+        # 判断是否在一条直线上（x或y坐标相同）
+        isOnLine = (xDiff < 0.001 or yDiff < 0.001)
+        # 判断中心距离是否小于两个建筑x_total和的一半
+        maxDistance = (bData.x_total + mData.x_total) / 2
+        if isOnLine and distance < maxDistance:
+            spliceType = 'extend'
+
+    # 方案二：勾连搭 ------------------------------
     # 两个建筑面阔相等，且为平行相交
-    if (bData.x_total == mData.x_total 
+    elif (bData.x_total == mData.x_total 
         and (fromBuilding.rotation_euler.z ==
               toBuilding.rotation_euler.z)
         ):
@@ -187,7 +208,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
         # 确定勾连搭
         spliceType = 'goulianda'
 
-    # 方案二：平行抱厦 -----------------------------------
+    # 方案三：平行抱厦 -----------------------------------
     elif (bData.x_total != mData.x_total
         and xDiff < abs(mData.x_total-bData.x_total)/2
         and yDiff > abs(mData.y_total-bData.y_total)/2
@@ -218,7 +239,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             con.ROOF_XIESHAN,con.ROOF_XIESHAN_JUANPENG):
             spliceType = 'parallelXieshan'
 
-    # 方案三：丁字形抱厦 -------------------------------------
+    # 方案四：丁字形抱厦 -------------------------------------
     # 1、抱厦旋转90度后，只与前檐相交，或只与后檐相交
     elif (abs(angleDiff - math.radians(90)) < 0.001):
         # 260506 需要判断谁是抱厦，抱厦只相交在主建筑的前后檐
@@ -264,7 +285,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             mData:acaData = toBuilding.ACA_data
         spliceType = 'T_cross_LR'
 
-    # 方案四：十字相交 ---------------------------------
+    # 方案五：十字相交 ---------------------------------
     elif (abs(angleDiff - math.radians(90)) < 0.001
         and xDiff == abs(mData.x_total-bData.x_total)/2
     ):
@@ -2890,3 +2911,123 @@ def __unionCrossL(fromBuilding:bpy.types.Object,
         )
 
     return
+
+# 建筑拼接：回廊延伸
+# 适用于两个相同模版的回廊在一条直线上延伸拼接
+def __unionExtend(fromBuilding:bpy.types.Object,
+                  toBuilding:bpy.types.Object,
+                  comboObj:bpy.types.Object):
+    bData:acaData = fromBuilding.ACA_data
+    mData:acaData = toBuilding.ACA_data
+    dk = bData.DK
+
+    # 裁剪高度
+    buildingH = (bData.platform_height+bData.pillar_height)
+    if bData.use_dg:
+        buildingH += bData.dg_height
+    buildingH += bData.y_total / 2
+    buildingH += con.SPLICE_HEIGHT_EXT_DK*dk
+
+    # 裁剪宽度
+    buildingEave = 20*dk
+
+    # 裁剪深度
+    buildingDepth = bData.y_total
+    buildingDepth += (con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk)*2
+    if bData.use_dg:
+        buildingDepth += bData.dg_extend * 2
+    buildingDepth += con.SPLICE_DEPTH_EXT_DK*dk
+
+    # 判断建筑方向
+    zRot = fromBuilding.rotation_euler.z
+    if (abs(zRot - math.radians(0)) < 0.001
+        or abs(zRot - math.radians(180)) < 0.001):
+        isWE = True
+    else:
+        isWE = False
+
+    # 判断拼接方向
+    fromLoc = fromBuilding.matrix_world.translation
+    toLoc = toBuilding.matrix_world.translation
+    if isWE:
+        if fromLoc.x < toLoc.x:
+            dir = 'E'
+        else:
+            dir = 'W'
+    else:
+        if fromLoc.y < toLoc.y:
+            dir = 'N'
+        else:
+            dir = 'S'
+
+    # 一、裁剪原廊间（fromBuilding）------------------------------------
+    offset = buildingEave/2
+    if isWE:
+        if dir == 'E':
+            boolX = -offset
+        else:
+            boolX = offset
+    else:
+        if dir == 'S':
+            boolX = offset
+        else:
+            boolX = -offset
+
+    boolCube_from = utils.addCube(
+        name=_("出檐B裁剪") + con.BOOL_SUFFIX,
+        location=Vector((boolX,0,buildingH/2)),
+        dimension=(bData.x_total+buildingEave,
+                buildingDepth,
+                buildingH),
+        parent=fromBuilding,
+    )
+    utils.hideObjFace(boolCube_from)
+    utils.hideObj(boolCube_from)
+
+    fromChildren = utils.getChildrenHierarchy(fromBuilding)
+    for obj in fromChildren:
+        if con.BOOL_SUFFIX in obj.name:
+            continue
+        utils.addModifierBoolean(
+            name=con.POSTPROC_SPLICE,
+            object=obj,
+            boolObj=boolCube_from,
+            operation='INTERSECT'
+        )
+
+    # 二、裁剪新廊间（toBuilding）------------------------------------
+    offset = buildingEave/2
+    if isWE:
+        if dir == 'E':
+            boolX = offset
+        else:
+            boolX = -offset
+    else:
+        if dir == 'N':
+            boolX = offset
+        else:
+            boolX = -offset
+
+    boolCube_to = utils.addCube(
+        name=_("出檐A裁剪") + con.BOOL_SUFFIX,
+        location=Vector((boolX,0,buildingH/2)),
+        dimension=(mData.x_total+buildingEave,
+                   buildingDepth,
+                   buildingH),
+        parent=toBuilding,
+    )
+    utils.hideObjFace(boolCube_to)
+    utils.hideObj(boolCube_to)
+
+    toChildren = utils.getChildrenHierarchy(toBuilding)
+    for obj in toChildren:
+        if con.BOOL_SUFFIX in obj.name:
+            continue
+        utils.addModifierBoolean(
+            name=con.POSTPROC_SPLICE,
+            object=obj,
+            boolObj=boolCube_to,
+            operation='INTERSECT'
+        )
+
+    return {'FINISHED'}
