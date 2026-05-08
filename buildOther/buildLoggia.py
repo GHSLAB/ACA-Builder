@@ -12,7 +12,7 @@ from ..locale.i18n import _
 from ..data import ACA_data_obj as acaData
 from .. import buildFloor
 from ..postproc import buildingSplice
-from ..tools.boundbox import update_boundbox
+from ..tools.boundbox import update_boundbox,fitBoundBox
 
 # 回廊延伸
 @update_boundbox
@@ -125,13 +125,12 @@ def loggia_extend(contextObj:bpy.types.Object,
 
     # 尝试闭合开放的转角
     __connect_open_corner(LoggiaNew,dir)
+    
+    # 适配新的回廊边框
+    fitBoundBox(LoggiaNew)
 
-    # 8、聚焦在新loggia
-    allChildren = utils.getChildrenHierarchy(LoggiaNew)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.focusObj(obj)
+    # 聚焦在新的回廊
+    utils.focusObj(LoggiaNew)
 
     return {'FINISHED'}
 
