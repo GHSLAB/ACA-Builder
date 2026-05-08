@@ -420,9 +420,12 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
                 # 260419 复制对象应该做成单用户，否则在应用修改器后会在丁字转角打架
                 singleUser=True)
             # 标注名称，便于在十字交叉时删除
-            cornerCopy.name = _('丁字转角')
+            cornerCopy.name = cornerObj.name + _('丁字转角')
             # 旋转并交叉
             cornerCopy.rotation_euler.z += math.radians(90)
+            # 清除所有modifier
+            utils.clearModifiers(cornerCopy)
+            # 裁剪
             utils.addModifierBoolean(
                 name=con.POSTPROC_SPLICE + '.T-Cut',
                 object=cornerCopy,
@@ -435,6 +438,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
                 boolObj=boolCube,
                 operation='DIFFERENCE',
             )
+            print(cornerCopy.name)
 
     # 做十字交叉
     if linkCount ==3:
@@ -609,20 +613,42 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     __setLoggiaChiwen(LoggiaNew,dir)
 
     # 6、调用 buildingSplice 进行拼接裁剪 --------------------
-    # 廊间延伸的悬山挑出做拼接裁剪，包括一字延伸和L延伸都可以处理
-    buildingSplice.addSplice(
-        fromBuilding=Loggia,
-        toBuilding=LoggiaNew,
-        spliceType='extend'
-    )
+    if isBranch: 
+        # 悬山挑出做裁剪，T转角用转角处理
+        buildingSplice.addSplice(
+            fromBuilding=LoggiaCorner,
+            toBuilding=LoggiaNew,
+            spliceType='extend'
+        )
+    else:
+        # 悬山挑出做裁剪，L转角直接用两个廊间处理
+        buildingSplice.addSplice(
+            fromBuilding=Loggia,
+            toBuilding=LoggiaNew,
+            spliceType='extend'
+        )
     
     # L转角处，两个瓦面在45度方向进行裁剪拼接
-    if isCorner or isBranch:
+    if isCorner:
         buildingSplice.addSplice(
             fromBuilding=Loggia,
             toBuilding=LoggiaNew,
             spliceType='corner'
         )
+    
+    # T转角处，与所有的瓦面进行45度拼接
+    if isBranch:
+        cornerData:acaData = LoggiaCorner.ACA_data
+        linkLoggiaList = cornerData.combo_children
+        # 尝试与转角每个相连廊间做裁剪
+        # 有的能裁剪到，有的不需要裁剪
+        for linkLoggia in linkLoggiaList:
+            Loggia = utils.getObjByID(linkLoggia.id)
+            buildingSplice.addSplice(
+                fromBuilding= Loggia,
+                toBuilding= LoggiaNew,
+                spliceType='corner'
+            )
 
     return LoggiaNew
 

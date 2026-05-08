@@ -4539,3 +4539,8 @@ def getObjectsBounds(objects: list) -> dict:
         'center': center,
         'dimension': dimension,
     }
+
+# 清除对象的所有修改器
+def clearModifiers(obj:bpy.types.Object):
+    for mod in reversed(obj.modifiers):
+        obj.modifiers.remove(mod)
