@@ -54,7 +54,8 @@ def __addComboRoot(templateName,
     return comboObj
 
 # 基于单一建筑，添加组合建筑
-def addComboLevel(buildingObj:bpy.types.Object):
+def addComboLevel(buildingObj:bpy.types.Object,
+                  comboName=None):
     # 校验建筑为单一建筑
     buildingObj,bData,objData = utils.getRoot(buildingObj)
     comboObj = utils.getComboRoot(buildingObj)
@@ -65,8 +66,10 @@ def addComboLevel(buildingObj:bpy.types.Object):
     rootColl = utils.setCollection(con.COLL_NAME_ROOT,
                         isRoot=True,colorTag=2)
     # 添加combo根节点
-    comboObj = __addComboRoot(_('建筑组合'),
-                              location = buildingObj.location)
+    if comboName == None:
+        comboName = _('建筑组合')
+    comboObj = __addComboRoot(comboName,
+            location = buildingObj.location)
 
     # 更改对象父节点
     m = buildingObj.matrix_world.copy()

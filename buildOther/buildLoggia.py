@@ -13,6 +13,7 @@ from ..data import ACA_data_obj as acaData
 from .. import buildFloor
 from ..postproc import buildingSplice
 from ..tools.boundbox import update_boundbox,fitBoundBox
+from .. postproc import buildingCombo
 
 # 回廊延伸
 @update_boundbox
@@ -25,6 +26,15 @@ def loggia_extend(contextObj:bpy.types.Object,
     if building is None:
         utils.popMessageBox(_("请选中建筑"))
         return {'CANCELLED'}
+
+    # 验证是否建立了Combo
+    comboObj = utils.getComboRoot(building)
+    if comboObj is None:
+        # 新建Combo根节点
+        comboObj = buildingCombo.addComboLevel(
+            buildingObj=building,
+            comboName = _('回廊组合')
+        )
     
     # 获取回廊对象（不再需要合并）
     Loggia = building
@@ -152,7 +162,12 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         isWE = False
     
     # 2、创建回廊转角对象 ---------------------
-    LoggiaCorner = buildFloor.__addBuildingRoot(_('回廊转角'))
+    comboObj = utils.getComboRoot(baseLoggia)
+    # 回廊转角根节点
+    LoggiaCorner = buildFloor.__addBuildingRoot(
+            _('回廊转角')
+            ,comboObj=comboObj # 传入combo对象做为父对象
+        )
     # 从回廊同步设置
     from ..postproc import buildingCombo
     buildingCombo.syncData(
