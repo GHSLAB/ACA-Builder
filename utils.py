@@ -550,8 +550,19 @@ def applyTransform(ob,
         swap(2)
         
     M = transform[0] @ transform[1] @ transform[2]
+    
+    # 检测是否存在负scale（行列式为负表示有镜像变换，会导致法线翻转）
+    # 使用3x3子矩阵计算行列式
+    det = M.to_3x3().determinant()
+    need_flip_normals = det < 0
+    
     if hasattr(ob.data, "transform"):
         ob.data.transform(M)
+    
+    # 如果存在负缩放且对象是mesh，翻转法线
+    if need_flip_normals and hasattr(ob.data, "polygons"):
+        flipNormal(ob)
+    
     for c in ob.children:
         c.matrix_local = M @ c.matrix_local
         
