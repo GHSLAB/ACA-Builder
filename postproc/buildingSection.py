@@ -162,6 +162,29 @@ def __createLayerBoolCube(buildingObj: bpy.types.Object,
     
     return boolObj
 
+def __getLayerMat(layerName: str) -> str:
+    """
+    根据层级名称获取材质类型
+    
+    参数:
+        layerName: 层级名称
+        
+    返回:
+        材质类型常量
+    """
+    # 木材层：柱网、斗栱、梁架、椽架、山花望板
+    if any(name in layerName for name in [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_DOUGONG,
+        con.COLL_NAME_BEAM,
+        con.COLL_NAME_RAFTER,
+        con.COLL_NAME_BOARD,
+    ]):
+        return con.M_WOOD
+    # 石材层：台基、装修、瓦作、平座
+    else:
+        return con.M_STONE
+
 def __getSectionPlan(buildingObj: bpy.types.Object,
                      layerName: str,
                      boolDim: Vector,
@@ -197,7 +220,7 @@ def __getSectionPlan(buildingObj: bpy.types.Object,
         'bool': False,
         'offset': Vector((0, 0, 0)),
         'operation': 'DIFFERENCE',
-        'mat': con.M_STONE,
+        'mat': __getLayerMat(layerName),
     }
     
     # Y剖面正方向
@@ -280,7 +303,7 @@ def __getSectionPlanA(layerName: str,
         'bool': False,
         'offset': Vector((0, 0, 0)),
         'operation': 'DIFFERENCE',
-        'mat': con.M_STONE,
+        'mat': __getLayerMat(layerName),
     }
     
     # 1-台基层，不裁剪
@@ -306,7 +329,6 @@ def __getSectionPlanA(layerName: str,
             -boolDim.y * 0.5,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 7-山花望板层
     elif con.COLL_NAME_BOARD in layerName:
         boolPlan['bool'] = True
@@ -315,7 +337,6 @@ def __getSectionPlanA(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 8-瓦作层，裁剪整个右侧
     elif con.COLL_NAME_TILE in layerName:
         boolPlan['bool'] = True
@@ -324,7 +345,6 @@ def __getSectionPlanA(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_STONE
     
     return boolPlan
 
@@ -350,7 +370,7 @@ def __getSectionPlanB(layerName: str,
         'bool': False,
         'offset': Vector((0, 0, 0)),
         'operation': 'DIFFERENCE',
-        'mat': con.M_STONE,
+        'mat': __getLayerMat(layerName),
     }
     
     # 1-台基层
@@ -366,7 +386,6 @@ def __getSectionPlanB(layerName: str,
                 -boolDim.y * 0.5 + Y_reserve,
                 0
             ))
-            boolPlan['mat'] = con.M_STONE
     # 2-柱网层
     elif con.COLL_NAME_PILLAR in layerName:
         # 判断combo对象
@@ -380,7 +399,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5 + Y_reserve,
             boolZ
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 3-装修层
     elif con.COLL_NAME_WALL in layerName:
         # 判断combo对象
@@ -394,7 +412,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5 + Y_reserve,
             boolZ,
         ))
-        boolPlan['mat'] = con.M_STONE
     # 4-斗栱层
     elif con.COLL_NAME_DOUGONG in layerName:
         boolPlan['bool'] = True
@@ -403,7 +420,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5 + Y_reserve,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 5-梁架层
     elif con.COLL_NAME_BEAM in layerName:
         boolPlan['bool'] = True
@@ -412,7 +428,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5 + Y_reserve,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 6-椽架层
     elif con.COLL_NAME_RAFTER in layerName:
         boolPlan['bool'] = True
@@ -421,7 +436,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 7-山花望板层
     elif con.COLL_NAME_BOARD in layerName:
         boolPlan['bool'] = True
@@ -430,7 +444,6 @@ def __getSectionPlanB(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 8-瓦作层，裁剪整个右侧
     elif con.COLL_NAME_TILE in layerName:
         boolPlan['bool'] = True
@@ -439,7 +452,6 @@ def __getSectionPlanB(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_STONE
     # 9-平座层，裁剪1/4
     elif con.COLL_NAME_BALCONY in layerName:
         boolPlan['bool'] = True
@@ -448,7 +460,6 @@ def __getSectionPlanB(layerName: str,
             -boolDim.y * 0.5,
             0,
         ))
-        boolPlan['mat'] = con.M_STONE
     
     return boolPlan
 
@@ -472,7 +483,7 @@ def __getSectionPlanC(layerName: str,
         'bool': False,
         'offset': Vector((0, 0, 0)),
         'operation': 'DIFFERENCE',
-        'mat': con.M_STONE,
+        'mat': __getLayerMat(layerName),
     }
     
     # 1-台基层
@@ -488,7 +499,6 @@ def __getSectionPlanC(layerName: str,
                 0,
                 0
             ))
-            boolPlan['mat'] = con.M_STONE
     # 2-柱网层
     elif con.COLL_NAME_PILLAR in layerName:
         # 判断combo对象
@@ -502,7 +512,6 @@ def __getSectionPlanC(layerName: str,
             0,
             boolZ
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 3-装修层
     elif con.COLL_NAME_WALL in layerName:
         # 判断combo对象
@@ -516,7 +525,6 @@ def __getSectionPlanC(layerName: str,
             0,
             boolZ,
         ))
-        boolPlan['mat'] = con.M_STONE
     # 4-斗栱层
     elif con.COLL_NAME_DOUGONG in layerName:
         boolPlan['bool'] = True
@@ -525,7 +533,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 5-梁架层
     elif con.COLL_NAME_BEAM in layerName:
         boolPlan['bool'] = True
@@ -534,7 +541,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 6-椽架层
     elif con.COLL_NAME_RAFTER in layerName:
         boolPlan['bool'] = True
@@ -543,7 +549,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 7-山花望板层
     elif con.COLL_NAME_BOARD in layerName:
         boolPlan['bool'] = True
@@ -552,7 +557,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_WOOD
     # 8-瓦作层，裁剪整个右侧
     elif con.COLL_NAME_TILE in layerName:
         boolPlan['bool'] = True
@@ -561,7 +565,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_STONE
     # 9-平座层，裁剪一半
     elif con.COLL_NAME_BALCONY in layerName:
         boolPlan['bool'] = True
@@ -570,7 +573,6 @@ def __getSectionPlanC(layerName: str,
             0,
             0,
         ))
-        boolPlan['mat'] = con.M_STONE
     
     return boolPlan
 
