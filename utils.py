@@ -4510,9 +4510,17 @@ def getObjectsBounds(objects: list) -> dict:
     max_co = Vector((float('-inf'), float('-inf'), float('-inf')))
     
     for obj in objects:
-        obj: bpy.types.Object
+        # 1. 获取当前依赖图
+        depsgraph=bpy.context.evaluated_depsgraph_get()
+        obj_eval=obj.evaluated_get(depsgraph)
+        mesh = obj_eval.data
+        if mesh is None:
+            continue
+        if len(mesh.vertices) == 0 or len(mesh.polygons) == 0:
+            continue
+
         # 获取对象的世界坐标边界
-        for corner in obj.bound_box:
+        for corner in obj_eval.bound_box:
             world_corner = obj.matrix_world @ Vector(corner)
             min_co.x = min(min_co.x, world_corner.x)
             min_co.y = min(min_co.y, world_corner.y)
