@@ -84,6 +84,9 @@ def addSection(buildingObj: bpy.types.Object,
         if layerBounds is None:
             continue
         
+        # 略作放大，确保完全覆盖
+        layerBounds['dimension'] = layerBounds['dimension'] * Vector((1.1, 1.1, 1.1))
+        
         # 获取该层的剖视方案配置（每层只计算一次）
         boolPlan = __getSectionPlan(
             buildingObj=buildingObj,
@@ -132,20 +135,17 @@ def __createLayerBoolCube(buildingObj: bpy.types.Object,
     参数:
         buildingObj: 建筑对象
         layerName: 层级名称
-        bounds: 边界盒信息
+        bounds: 边界盒信息（已放大）
         boolPlan: 剖视方案配置
         
     返回:
         布尔对象，或 None
     """
-    # 略作放大，确保完全覆盖
-    sectionDim = bounds['dimension'] * Vector((1.1, 1.1, 1.1))
-    
     # 创建布尔对象
     boolName = con.POSTPROC_SECTION + '.' + layerName + con.BOOL_SUFFIX
     boolObj = utils.addCube(
         name=boolName,
-        dimension=sectionDim,
+        dimension=bounds['dimension'],
         location=bounds['center'],
         parent=buildingObj,
     )
