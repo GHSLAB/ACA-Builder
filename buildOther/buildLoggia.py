@@ -524,6 +524,8 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     LoggiaNewColl = utils.copyCollection(
         LoggiaColl.name,LoggiaColl.name)
     LoggiaNew = LoggiaNewColl.objects[0]
+    # 清除复制后的拼接修改器
+    buildingSplice.clearSpliceModifiers(LoggiaNew)
     mData:acaData = LoggiaNew.ACA_data
     mData['aca_id'] = utils.generateID()
     # 标识相邻的回廊

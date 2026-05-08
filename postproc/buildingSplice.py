@@ -456,6 +456,35 @@ def delSplice(buildingObj:bpy.types.Object,
 
     return {'FINISHED'}
 
+# 清除建筑对象的所有拼接修改器
+# 删除所有以 con.POSTPROC_SPLICE 开头的修改器
+def clearSpliceModifiers(buildingObj:bpy.types.Object,
+                         clearBoolObj=False):
+    # 找到建筑接点树下所有子对象
+    buildingChildren = utils.getChildrenHierarchy(buildingObj)
+    boolObjs = []
+    for obj in buildingChildren:
+        obj:bpy.types.Object
+        modsToRemove = []
+        # 防止不可预测的删除滑动，先遍历一遍
+        for mod in obj.modifiers:
+            if mod.name.startswith(con.POSTPROC_SPLICE):
+                if hasattr(mod,'object'):
+                    boolObj = mod.object
+                    if boolObj is None:
+                        continue
+                    if boolObj not in boolObjs:
+                        boolObjs.append(boolObj)
+                modsToRemove.append(mod)
+        # 删除修改器
+        for mod in modsToRemove:
+            obj.modifiers.remove(mod)
+    
+    # 删除拼接修改器相关的布尔对象啊
+    if clearBoolObj:
+        for boolObj in boolObjs:
+            bpy.data.objects.remove(boolObj)
+
 # 生成拼接编号
 def __setSpliceID(buildingObj:bpy.types.Object):
     # 拼接编号如果不存在，直接生成新ID
