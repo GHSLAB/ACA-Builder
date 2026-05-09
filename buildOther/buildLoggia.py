@@ -306,6 +306,9 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
             name='45-Axis'
         )
     
+    # 更新边框
+    fitBoundBox(LoggiaCorner)
+
     # 关闭进度条
     isFinished = True
 
