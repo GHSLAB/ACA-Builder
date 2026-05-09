@@ -423,8 +423,6 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             cornerCopy.name = cornerObj.name + _('丁字转角')
             # 旋转并交叉
             cornerCopy.rotation_euler.z += math.radians(90)
-            # 清除所有modifier
-            utils.clearModifiers(cornerCopy)
             # 裁剪
             utils.addModifierBoolean(
                 name=con.POSTPROC_SPLICE + '.T-Cut',
