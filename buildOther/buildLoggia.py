@@ -211,6 +211,8 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
 
     # 4、生成转角 ----------------------------
     buildFloor.buildFloor(LoggiaCorner)
+    # 锁定在转角目录中
+    utils.focusCollByObj(LoggiaCorner)
 
     # 5、屋顶控制 ----------------------------
     # 5.1、裁剪位置
@@ -331,6 +333,9 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
     # 转角链接的廊间数量
     linkCount = len(bData.combo_children)
 
+    # 锁定在转角目录中
+    utils.focusCollByObj(LoggiaCorner)
+    
     # 做丁字交叉
     if linkCount == 2:
         # 1、判断丁字方向tdir ------------------
@@ -357,6 +362,14 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
         
         # 2、转角屋调整 -------------------
         allChildren = utils.getChildrenHierarchy(LoggiaCorner)
+        # 根据丁字转角的方向旋转
+        # 这里只能旋转各个层的根节点，不能旋转建筑根节点
+        # 因为修改器的bool object都绑在了建筑根节点下
+        if tdir in ('W','E'):
+            for layer in LoggiaCorner.children:
+                if con.BOOL_SUFFIX in layer.name:  continue
+                layer.rotation_euler.z = math.radians(90)
+        # 调整旧的修改器
         for cornerObj in allChildren:
             # 跳过布尔对象
             if con.BOOL_SUFFIX in cornerObj.name:  continue
@@ -366,9 +379,6 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             mod = cornerObj.modifiers.get('45-Axis')
             mod.show_viewport = False
             mod.show_render = False
-            # 与丁字方向对应
-            if tdir in ('W','E'):
-                cornerObj.rotation_euler.z = math.radians(90)
 
             # 2.2、调整转角Corner-Cut裁剪框尺寸 -------------------
             # 默认出檐尺寸
