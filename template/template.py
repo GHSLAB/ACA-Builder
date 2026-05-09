@@ -504,13 +504,12 @@ def __loadTemplateSingle(
             if isComboNode:
                 # 复合模版使用模版中的aca_id，以便获得正确的父子关系
                 # 这样楼阁之类才能进行新增楼阁等二次修改
-                value = node.text
+                bData[tag] = node.text
             else:
                 # 单体模版的aca_id随机生成
-                value = utils.generateID()
-        
+                bData[tag] = utils.generateID()
         # 读取集合配置
-        if type == 'CollectionProperty':
+        elif type == 'CollectionProperty':
             for subnode in node:
                 # 在bDate.xxxList下新建子节点
                 subitem = getattr(bData,tag).add()
