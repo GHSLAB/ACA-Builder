@@ -2967,6 +2967,10 @@ def __unionExtend(fromBuilding:bpy.types.Object,
     mData:acaData = toBuilding.ACA_data
     dk = bData.DK
 
+    # 全局坐标
+    fromLoc = fromBuilding.matrix_world.translation
+    toLoc = toBuilding.matrix_world.translation
+
     # 裁剪高度
     buildingH = (bData.platform_height+bData.pillar_height)
     if bData.use_dg:
@@ -2985,61 +2989,61 @@ def __unionExtend(fromBuilding:bpy.types.Object,
     buildingDepth += con.SPLICE_DEPTH_EXT_DK*dk
 
     # 一、裁剪原廊间（fromBuilding）------------------------------------
-    # 判断建筑方向
-    zRot = fromBuilding.rotation_euler.z
-    if (abs(zRot - math.radians(0)) < 0.001
-        or abs(zRot - math.radians(180)) < 0.001):
-        isWE = True
-    else:
-        isWE = False
+    # 回廊转角不做
+    if bData.combo_type != con.COMBO_LOGGIA_CORNER:
+        # 判断建筑方向
+        zRot = fromBuilding.rotation_euler.z
+        if (abs(zRot - math.radians(0)) < 0.001
+            or abs(zRot - math.radians(180)) < 0.001):
+            isWE = True
+        else:
+            isWE = False
 
-    # 判断拼接方向
-    fromLoc = fromBuilding.matrix_world.translation
-    toLoc = toBuilding.matrix_world.translation
-    if isWE:
-        if fromLoc.x < toLoc.x:
-            dir = 'E'
+        # 判断拼接方向
+        if isWE:
+            if fromLoc.x < toLoc.x:
+                dir = 'E'
+            else:
+                dir = 'W'
         else:
-            dir = 'W'
-    else:
-        if fromLoc.y < toLoc.y:
-            dir = 'N'
+            if fromLoc.y < toLoc.y:
+                dir = 'N'
+            else:
+                dir = 'S'
+                
+        offset = buildingEave/2
+        if isWE:
+            if dir == 'E':
+                boolX = -offset
+            else:
+                boolX = offset
         else:
-            dir = 'S'
-            
-    offset = buildingEave/2
-    if isWE:
-        if dir == 'E':
-            boolX = -offset
-        else:
-            boolX = offset
-    else:
-        if dir == 'S':
-            boolX = offset
-        else:
-            boolX = -offset
+            if dir == 'S':
+                boolX = offset
+            else:
+                boolX = -offset
 
-    boolCube_from = utils.addCube(
-        name=_("出檐B裁剪") + con.BOOL_SUFFIX,
-        location=Vector((boolX,0,buildingH/2)),
-        dimension=(bData.x_total+buildingEave,
-                buildingDepth,
-                buildingH),
-        parent=fromBuilding,
-    )
-    utils.hideObjFace(boolCube_from)
-    utils.hideObj(boolCube_from)
-
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        if con.BOOL_SUFFIX in obj.name:
-            continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolCube_from,
-            operation='INTERSECT'
+        boolCube_from = utils.addCube(
+            name=_("出檐B裁剪") + con.BOOL_SUFFIX,
+            location=Vector((boolX,0,buildingH/2)),
+            dimension=(bData.x_total+buildingEave,
+                    buildingDepth,
+                    buildingH),
+            parent=fromBuilding,
         )
+        utils.hideObjFace(boolCube_from)
+        utils.hideObj(boolCube_from)
+
+        fromChildren = utils.getChildrenHierarchy(fromBuilding)
+        for obj in fromChildren:
+            if con.BOOL_SUFFIX in obj.name:
+                continue
+            utils.addModifierBoolean(
+                name=con.POSTPROC_SPLICE,
+                object=obj,
+                boolObj=boolCube_from,
+                operation='INTERSECT'
+            )
 
     # 二、裁剪新廊间（toBuilding）------------------------------------
     # 判断建筑方向

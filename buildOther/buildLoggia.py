@@ -627,36 +627,36 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     # 260408 控制螭吻显示
     __setLoggiaChiwen(LoggiaNew,dir)
 
-    # 6、调用 buildingSplice 进行拼接裁剪 --------------------
-    if isBranch: 
-        # 悬山挑出做裁剪，T转角用转角处理
-        buildingSplice.addSplice(
-            fromBuilding=LoggiaCorner,
-            toBuilding=LoggiaNew,
-            spliceType='extend'
-        )
-    else:
+    # 6、调用 buildingSplice 进行拼接裁剪 --------------------    
+    # L转角
+    if isCorner:
         # 悬山挑出做裁剪，L转角直接用两个廊间处理
         buildingSplice.addSplice(
             fromBuilding=Loggia,
             toBuilding=LoggiaNew,
             spliceType='extend'
         )
-    
-    # L转角处，两个瓦面在45度方向进行裁剪拼接
-    if isCorner:
+
+        # 两个瓦面在45度方向进行裁剪拼接
         buildingSplice.addSplice(
             fromBuilding=Loggia,
             toBuilding=LoggiaNew,
             spliceType='corner'
         )
     
-    # T转角处，与所有的瓦面进行45度拼接
+    # T转角
     if isBranch:
-        cornerData:acaData = LoggiaCorner.ACA_data
-        linkLoggiaList = cornerData.combo_children
+        # 悬山挑出做裁剪，T转角用转角处理
+        buildingSplice.addSplice(
+            fromBuilding=LoggiaCorner,
+            toBuilding=LoggiaNew,
+            spliceType='extend'
+        )
+
         # 尝试与转角每个相连廊间做裁剪
         # 有的能裁剪到，有的不需要裁剪
+        cornerData:acaData = LoggiaCorner.ACA_data
+        linkLoggiaList = cornerData.combo_children
         for linkLoggia in linkLoggiaList:
             Loggia = utils.getObjByID(linkLoggia.id)
             buildingSplice.addSplice(
