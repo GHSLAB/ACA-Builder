@@ -335,7 +335,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
 
     # 锁定在转角目录中
     utils.focusCollByObj(LoggiaCorner)
-    
+
     # 做丁字交叉
     if linkCount == 2:
         # 1、判断丁字方向tdir ------------------
@@ -641,6 +641,15 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     __setLoggiaChiwen(LoggiaNew,dir)
 
     # 6、调用 buildingSplice 进行拼接裁剪 --------------------    
+    # 一字延伸
+    if not isCorner and not isBranch:
+        # 悬山挑出做裁剪
+        buildingSplice.addSplice(
+            fromBuilding=Loggia,
+            toBuilding=LoggiaNew,
+            spliceType='extend'
+        )
+
     # L转角
     if isCorner:
         # 悬山挑出做裁剪，L转角直接用两个廊间处理
@@ -659,7 +668,7 @@ def __add_loggia_extend(baseLoggia:bpy.types.Object,
     
     # T转角
     if isBranch:
-        # 悬山挑出做裁剪，T转角用转角处理
+        # 悬山挑出做裁剪，T转角用转角处理（实际不会处理）
         buildingSplice.addSplice(
             fromBuilding=LoggiaCorner,
             toBuilding=LoggiaNew,
