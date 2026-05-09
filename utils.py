@@ -678,7 +678,7 @@ def alignToVector(vector) -> Vector:
 # 添加一个empty对象
 def addEmpty(name=None,
             type='PLAIN_AXES',
-            radius=1,
+            radius=0.1,
             location=(0,0,0),
             rotation=(0,0,0),
             parent=None,
