@@ -330,15 +330,7 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
 
     # 做丁字交叉
     if linkCount == 2:
-        # 找到转角屋的所有子对象(多个分层)
-        cornerObjs = []
-        allChildren = utils.getChildrenHierarchy(LoggiaCorner)
-        for obj in allChildren:
-            if con.BOOL_SUFFIX not in obj.name: 
-                cornerObjs.append(obj)
-        if cornerObjs == []:
-            raise Exception(_("无法找到转角对象"))
-    
+        # 1、判断丁字方向tdir ------------------
         # 已有的2个廊间，加上将要做的第3的廊间，推断丁字方向
         cornerLinked = bData.loggia_sign + '/' + dir
         # 丁字方向，丁头顶不出头的方向
@@ -360,7 +352,63 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
             tdim = Vector((1,0,0))
             tloc = Vector((1,0,0))
         
-        # 生成丁字裁剪bool对象       
+        # 2、转角屋调整 -------------------
+        allChildren = utils.getChildrenHierarchy(LoggiaCorner)
+        for cornerObj in allChildren:
+            # 跳过布尔对象
+            if con.BOOL_SUFFIX in cornerObj.name:  continue
+
+            # 2.1、禁用45度对称 -------------------------------
+            # 禁用45度镜像，以便后续如果做十字交叉时恢复
+            mod = cornerObj.modifiers.get('45-Axis')
+            mod.show_viewport = False
+            mod.show_render = False
+            # 与丁字方向对应
+            if tdir in ('W','E'):
+                cornerObj.rotation_euler.z = math.radians(90)
+
+            # 2.2、调整转角Corner-Cut裁剪框尺寸 -------------------
+            # 默认出檐尺寸
+            eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
+            if bData.use_dg:
+                eaveExt += bData.dg_extend
+            eaveExt += con.SPLICE_DEPTH_EXT_DK*dk/2
+
+            # 不出檐尺寸
+            # 根据丁字头的出檐调整新大小
+            dimAdj = Vector((eaveExt,
+                            eaveExt,
+                            0)) * tdim
+            dim = Vector((bData.x_total,
+                        bData.x_total,
+                        buildingH)) + dimAdj
+            
+            # 根据丁字头的出檐调整新位置
+            locAdj = Vector((eaveExt/2,
+                            eaveExt/2,
+                            0)) * tloc
+            loc = Vector((0,
+                        0,
+                        buildingH/2)) + locAdj
+            
+            # 调整“转角裁剪.bool”的大小和位置
+            mod = cornerObj.modifiers.get(con.POSTPROC_SPLICE+'.Corner-Cut')
+            cornerBoolCube:bpy.types.Object = mod.object
+            cornerBoolCube.dimensions = dim
+            cornerBoolCube.location = loc
+
+        # 3、复制转角屋，以便拼接丁字转角 ----------------------------------
+        # 应该在转角屋禁用45度对称后复制
+        # 应该在转角屋裁剪之前复制，以免复制到转角屋的裁剪修改器
+        cornerColl = LoggiaCorner.users_collection[0]
+        cornerCopyColl = utils.copyCollection(
+            src_coll_name=cornerColl.name,
+            new_coll_name=cornerColl.name + '.' + _('丁字转角'))
+        cornerCopy = cornerCopyColl.objects[0]
+        # 旋转并交叉
+        cornerCopy.rotation_euler.z += math.radians(90)
+
+        # 1.2、生成丁字裁剪T-Cut       
         size = (bData.y_total + buildingEave) * 1.414
         center = size * 1.414/2
         dim = (size,size,buildingH)
@@ -377,66 +425,35 @@ def __update_loggia_corner(baseLoggia:bpy.types.Object,
         utils.hideObjFace(boolCube)
         utils.hideObj(boolCube)
 
+        # 4、转角屋裁剪T-Cut -------------------
+        allChildren = utils.getChildrenHierarchy(LoggiaCorner)
         # 逐层处理转角
-        for cornerObj in cornerObjs:
-            # 原转角的调整 -------------------------------
-            # 禁用45度镜像，以便后续如果做十字交叉时恢复
-            mod = cornerObj.modifiers.get('45-Axis')
-            mod.show_viewport = False
-            mod.show_render = False
-            # 与丁字方向对应
-            if tdir in ('W','E'):
-                cornerObj.rotation_euler.z = math.radians(90)
-
-            # 原转角的裁剪 ------------------------------------
-            # 默认出檐尺寸
-            eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
-            if bData.use_dg:
-                eaveExt += bData.dg_extend
-            eaveExt += con.SPLICE_DEPTH_EXT_DK*dk/2
-
-            # 不出檐尺寸
-            # 根据丁字头的出檐调整
-            dimAdj = Vector((eaveExt,
-                            eaveExt,
-                            0)) * tdim
-            dim = Vector((bData.x_total,
-                        bData.x_total,
-                        buildingH)) + dimAdj
-            # 根据丁字头的出檐调整
-            locAdj = Vector((eaveExt/2,
-                            eaveExt/2,
-                            0)) * tloc
-            loc = Vector((0,
-                        0,
-                        buildingH/2)) + locAdj
-            mod = cornerObj.modifiers.get(con.POSTPROC_SPLICE+'.Corner-Cut')
-            cornerBoolCube:bpy.types.Object = mod.object
-            cornerBoolCube.dimensions = dim
-            cornerBoolCube.location = loc
-
-            # 复制转角屋并裁剪 ----------------------------------
-            cornerCopy = utils.copySimplyObject(cornerObj,
-                # 260419 复制对象应该做成单用户，否则在应用修改器后会在丁字转角打架
-                singleUser=True)
-            # 标注名称，便于在十字交叉时删除
-            cornerCopy.name = cornerObj.name + _('丁字转角')
-            # 旋转并交叉
-            cornerCopy.rotation_euler.z += math.radians(90)
-            # 裁剪
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE + '.T-Cut',
-                object=cornerCopy,
-                boolObj=boolCube,
-                operation='INTERSECT',
-            )
+        for cornerObj in allChildren:
+            # 跳过布尔对象
+            if con.BOOL_SUFFIX in cornerObj.name:
+                continue
+            # 添加裁剪
             utils.addModifierBoolean(
                 name=con.POSTPROC_SPLICE + '.T-Cut',
                 object=cornerObj,
                 boolObj=boolCube,
                 operation='DIFFERENCE',
             )
-            print(cornerCopy.name)
+
+        # 5、丁字拼接屋裁剪T-Cut --------------------------
+        allCopyChildren = utils.getChildrenHierarchy(cornerCopy)
+        for cornerCopyObj in allCopyChildren:
+            # 跳过布尔对象
+            if con.BOOL_SUFFIX in cornerCopyObj.name: 
+                continue
+            # 添加裁剪
+            utils.addModifierBoolean(
+                name=con.POSTPROC_SPLICE + '.T-Cut',
+                object=cornerCopyObj,
+                boolObj=boolCube,
+                operation='INTERSECT',
+            )
+        fitBoundBox(cornerCopy)
 
     # 做十字交叉
     if linkCount ==3:
