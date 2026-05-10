@@ -89,13 +89,13 @@ def addComboLevel(buildingObj:bpy.types.Object,
     rootColl = bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
     rootColl.children.unlink(buildingColl)
 
+    # 调整comboObj的大小，包裹所有子对象
+    fitBoundBox(comboObj)
+
     # 数据上传到comboRoot
     # 放在层级结构生成后再处理数据，否则可能找不到combo节点
     utils.outputMsg(_("添加组合根节点..."))
     __uploadData(fromBuilding=buildingObj)
-
-    # 调整comboObj的大小，包裹所有子对象
-    fitBoundBox(comboObj)
 
     return comboObj
 

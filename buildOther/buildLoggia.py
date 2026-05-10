@@ -29,33 +29,48 @@ def loggia_extend(contextObj:bpy.types.Object,
                   ):
     # 1、准备 -----------------------
     # 验证是否选中建筑
-    loggiaBase,bData,oData = utils.getRoot(contextObj)
-    if loggiaBase is None:
+    loggia,bData,oData = utils.getRoot(contextObj)
+    if loggia is None:
         utils.popMessageBox(_("请选中建筑"))
         return {'CANCELLED'}
 
     # 验证是否建立了Combo
-    comboObj = utils.getComboRoot(loggiaBase)
+    comboObj = utils.getComboRoot(loggia)
     if comboObj is None:
         # 新建Combo根节点
         comboObj = buildingCombo.addComboLevel(
-            buildingObj=loggiaBase,
+            buildingObj=loggia,
             comboName = _('回廊组合')
         )
+    
+    # 判断延伸类型：I,L,T,X
+    extendType = __getExtendType(loggia,dir)
+
+    # 区分原廊间和转角廊间
+    loggiaBase = None
+    loggiaCorner = None
+    # I延伸和L延伸从原廊间延伸
+    if extendType in (EXTEND_TYPE.LINE,
+                      EXTEND_TYPE.CORNER):
+        loggiaBase = loggia
+    # T延伸和X延伸从转角廊间延伸
+    else:
+        loggiaCorner = loggia
+        # 反查原廊间
+        # 生成L转角时记录，参见__signLoggiaCorner
+        cornerData:acaData = loggiaCorner.ACA_data
+        loggiaBase_id = cornerData.combo_children[0].id
+        loggiaBase = utils.getObjByID(loggiaBase_id)
 
     # 控制螭吻显示
     __setLoggiaChiwen(loggiaBase,dir)
 
-    # 判断延伸类型
-    extendType = __getExtendType(loggiaBase,dir)
-
     # 2、添加L转角，或更新T转角/X转角 ---------------------------
-    loggiaCorner = None
     # L形转角
     if extendType == EXTEND_TYPE.CORNER: 
         # 添加转角回廊
         loggiaCorner = __add_loggia_corner(
-            baseLoggia = loggiaBase,
+            loggiaBase = loggiaBase,
             dir = dir,
         )
     
@@ -63,7 +78,7 @@ def loggia_extend(contextObj:bpy.types.Object,
     if extendType in (EXTEND_TYPE.BRANCH,EXTEND_TYPE.CROSS):
         # 更新转角回廊的样式
         loggiaCorner = __update_loggia_corner(
-            loggiaCorner = loggiaBase,
+            loggiaCorner = loggiaCorner,
             dir = dir,
         )
     
@@ -71,13 +86,15 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 一字延伸，L延伸，T延伸，X延伸都在这里建立最后一个延伸的廊间
     # 其中自动进行了瓦面的拼接
     LoggiaNew = __add_loggia_extend(
-        baseLoggia = loggiaBase,
+        loggiaBase = loggiaBase,
+        loggiaCorner = loggiaCorner,
+        extendType = extendType,
         dir = dir,
     )
 
     # 4、转角结果的记录和标注 -------------------
-    # 标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向
-    __signLoggiaBase(loggiaBase,dir)
+    # 标识原廊间和新廊间，以便panel上禁用不合理的延伸方向
+    __signLoggia(loggiaBase,LoggiaNew, dir)
 
     # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
     if loggiaCorner is not None:
@@ -110,7 +127,7 @@ def loggia_extend(contextObj:bpy.types.Object,
     return {'FINISHED'}
 
 # 生成回廊转角
-def __add_loggia_corner(baseLoggia:bpy.types.Object,
+def __add_loggia_corner(loggiaBase:bpy.types.Object,
                   dir):
     # 1、准备 ----------------------------------
     # 开启进度条
@@ -119,7 +136,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
     progress = 0
 
     # 参考廊间
-    Loggia = baseLoggia
+    Loggia = loggiaBase
     bData:acaData = Loggia.ACA_data
     dk = bData.DK   
 
@@ -132,7 +149,7 @@ def __add_loggia_corner(baseLoggia:bpy.types.Object,
         isWE = False
     
     # 2、创建回廊转角对象 ---------------------
-    comboObj = utils.getComboRoot(baseLoggia)
+    comboObj = utils.getComboRoot(loggiaBase)
     # 回廊转角根节点
     LoggiaCorner = buildFloor.__addBuildingRoot(
             _('回廊转角')
@@ -493,175 +510,138 @@ def __update_loggia_corner(loggiaCorner:bpy.types.Object,
     return loggiaCorner
 
 # 向指定方向延伸一个廊间
-def __add_loggia_extend(baseLoggia:bpy.types.Object,
-                        dir,
+def __add_loggia_extend(loggiaBase:bpy.types.Object,
+                        loggiaCorner:bpy.types.Object,
+                        extendType, # 延伸类型：I,L,T,X
+                        dir, # 延伸方向：N,S,W,E
                         ):
-    # 1、准备 -----------------------------
-    oData:acaData = baseLoggia.ACA_data
-    Loggia = baseLoggia
-    bData:acaData = Loggia.ACA_data
+    bData:acaData = loggiaBase.ACA_data
 
-    # 原始廊间是横版，还是竖版？
-    zRot = Loggia.rotation_euler.z
-    if (abs(zRot - math.radians(0)) < 0.001
-        or abs(zRot - math.radians(180)) < 0.001):
-        isWE = True
-    else:
-        isWE = False
-    # 是否为转角
-    if dir in ('NW','NE','SW','SE'):
-        isCorner = True
-    else:
-        isCorner = False
-    # 是否做T字或X字分支？
-    isBranch = False
-    if oData.combo_type == con.COMBO_LOGGIA_CORNER:
-        isBranch = True
-    # 如果在转角上做分支(T形或X形)，则反查原始廊间
-    if isBranch:
-        LoggiaCorner = Loggia
-        cornerData:acaData = LoggiaCorner.ACA_data
-        Loggia = utils.getObjByID(cornerData.combo_children[0].id)
-        bData:acaData = Loggia.ACA_data
+    # 1、基于原廊间复制 --------------------------------
+    loggiaColl = loggiaBase.users_collection[0]
+    loggiaNewColl = utils.copyCollection(
+        loggiaColl.name,loggiaColl.name)
+    loggiaNew:bpy.types.Object = loggiaNewColl.objects[0]
 
-    # 2、原廊间的裁剪 ----------------------------------
-    # 仅一字延伸需要裁剪原廊间
-    # L转角在生成转角时已经裁剪过一次，不要重复裁剪
-    # 另外，如果是从转角做T字或X字延伸，也不需要对转角进行裁剪
-    # 注：裁剪逻辑已迁移到 buildingSplice.__unionExtend 中
-
-    # 3、向延伸方向复制 --------------------------------
-    LoggiaColl = Loggia.users_collection[0]
-    LoggiaNewColl = utils.copyCollection(
-        LoggiaColl.name,LoggiaColl.name)
-    LoggiaNew = LoggiaNewColl.objects[0]
-    # 清除复制后的拼接修改器
-    buildingSplice.clearSpliceModifiers(LoggiaNew)
-    mData:acaData = LoggiaNew.ACA_data
+    # 数据初始化
+    mData:acaData = loggiaNew.ACA_data
     mData['aca_id'] = utils.generateID()
-    # 标识相邻的回廊
-    if dir == 'E':
-        mData.loggia_sign = '/W'
-    if dir == 'W':
-        mData.loggia_sign = '/E'
-    if dir == 'N':
-        mData.loggia_sign = '/S'
-    if dir == 'S':
-        mData.loggia_sign = '/N'
-    if isWE:
-        if dir in ('NE','NW'):
-            mData.loggia_sign = '/S'
-        if dir in ('SE','SW'):
-            mData.loggia_sign = '/N'
-    else:
-        if dir in ('NE','SE'):
-            mData.loggia_sign = '/W'
-        if dir in ('SW','NW'):
-            mData.loggia_sign = '/E'
-    
-    # 4、如果转角则进行旋转
-    if dir in ('NE','NW','SW','SE'):
-        # 原廊间横版，转角后为竖版
-        if isWE:
-            LoggiaNew.rotation_euler.z = math.radians(90)
-        # 原廊间竖版，转角后为横板
-        else:
-            LoggiaNew.rotation_euler.z = 0
-    # 如果为分支，强制参考廊间于延伸方向一致
-    if isBranch:
-        if dir in ('W','E'):
-            LoggiaNew.rotation_euler.z = 0
-        else:
-            LoggiaNew.rotation_euler.z = math.radians(90)
 
-    # 5、位移 ----------------------------------------
+    # 清除复制后的拼接修改器
+    buildingSplice.clearSpliceModifiers(loggiaNew)
+
+    # 控制螭吻显示
+    __setLoggiaChiwen(loggiaNew,dir)
+
+    # 2、控制位移 --------------------------------
     # 如果为分支，先将参考廊间对齐转角
-    if isBranch:
-        LoggiaNew.location = baseLoggia.location 
+    if extendType in (EXTEND_TYPE.BRANCH,
+                      EXTEND_TYPE.CROSS):
+        loggiaNew.location = loggiaCorner.location 
         offset = bData.x_total/2 - bData.y_total/2
         if dir == 'E': # 东
-            LoggiaNew.location.x -= offset
+            loggiaNew.location.x -= offset
         elif dir == 'W': # 西
-            LoggiaNew.location.x += offset
+            loggiaNew.location.x += offset
         elif dir == 'N': # 北
-            LoggiaNew.location.y -= offset
+            loggiaNew.location.y -= offset
         elif dir == 'S': # 南
-            LoggiaNew.location.y += offset
+            loggiaNew.location.y += offset
+
     # 一字延伸
     if dir == 'E': # 东
-        LoggiaNew.location.x += bData.x_total
+        loggiaNew.location.x += bData.x_total
     elif dir == 'W': # 西
-        LoggiaNew.location.x -= bData.x_total
+        loggiaNew.location.x -= bData.x_total
     elif dir == 'N': # 北
-        LoggiaNew.location.y += bData.x_total
+        loggiaNew.location.y += bData.x_total
     elif dir == 'S': # 南
-        LoggiaNew.location.y -= bData.x_total
+        loggiaNew.location.y -= bData.x_total
+
     # L转角
     offset = bData.x_total/2 + bData.y_total/2
     offset_v = Vector((offset,offset,0))
     if dir == 'NE':
-        LoggiaNew.location += offset_v * Vector((1,1,1))
+        loggiaNew.location += offset_v * Vector((1,1,1))
     if dir == 'NW':
-        LoggiaNew.location += offset_v * Vector((-1,1,1))
+        loggiaNew.location += offset_v * Vector((-1,1,1))
     if dir == 'SE':
-        LoggiaNew.location += offset_v * Vector((1,-1,1))
+        loggiaNew.location += offset_v * Vector((1,-1,1))
     if dir == 'SW':
-        LoggiaNew.location += offset_v * Vector((-1,-1,1))
+        loggiaNew.location += offset_v * Vector((-1,-1,1))
 
-    # 260408 控制螭吻显示
-    __setLoggiaChiwen(LoggiaNew,dir)
+    # 3、控制旋转 --------------------------------
+    # 3.1、L转角基于原廊间角度旋转
+    if extendType == EXTEND_TYPE.CORNER:
+        zRot = loggiaBase.rotation_euler.z
+        # 原廊间横版，转角后为竖版
+        if (abs(zRot - math.radians(0)) < 0.001
+            or abs(zRot - math.radians(180)) < 0.001):
+            loggiaNew.rotation_euler.z = math.radians(90)
+        # 原廊间竖版，转角后为横板
+        else:
+            loggiaNew.rotation_euler.z = 0
+    
+    # 3.2、T转角/X转角，按延伸方向
+    if extendType in (EXTEND_TYPE.BRANCH,
+                      EXTEND_TYPE.CROSS):
+        if dir in ('W','E'):
+            loggiaNew.rotation_euler.z = 0
+        else:
+            loggiaNew.rotation_euler.z = math.radians(90)
 
-    # 6、调用 buildingSplice 进行拼接裁剪 --------------------    
+    # 4、拼接裁剪
     # 一字延伸
-    if not isCorner and not isBranch:
+    if extendType == EXTEND_TYPE.LINE:
         # 悬山挑出做裁剪
         buildingSplice.addSplice(
-            fromBuilding=Loggia,
-            toBuilding=LoggiaNew,
+            fromBuilding=loggiaBase,
+            toBuilding=loggiaNew,
             spliceType='extend'
         )
 
     # L转角
-    if isCorner:
+    if extendType == EXTEND_TYPE.CORNER:
         # 悬山挑出做裁剪，L转角直接用两个廊间处理
         buildingSplice.addSplice(
-            fromBuilding=Loggia,
-            toBuilding=LoggiaNew,
+            fromBuilding=loggiaBase,
+            toBuilding=loggiaNew,
             spliceType='extend'
         )
 
         # 两个瓦面在45度方向进行裁剪拼接
         buildingSplice.addSplice(
-            fromBuilding=Loggia,
-            toBuilding=LoggiaNew,
+            fromBuilding=loggiaBase,
+            toBuilding=loggiaNew,
             spliceType='corner'
         )
     
-    # T转角
-    if isBranch:
+    # T转角/X转角
+    if extendType in (EXTEND_TYPE.BRANCH,
+                      EXTEND_TYPE.CROSS):
         # 悬山挑出做裁剪，T转角用转角处理（实际不会处理）
         buildingSplice.addSplice(
-            fromBuilding=LoggiaCorner,
-            toBuilding=LoggiaNew,
+            fromBuilding=loggiaCorner,
+            toBuilding=loggiaNew,
             spliceType='extend'
         )
 
         # 尝试与转角每个相连廊间做裁剪
         # 有的能裁剪到，有的不需要裁剪
-        cornerData:acaData = LoggiaCorner.ACA_data
+        cornerData:acaData = loggiaCorner.ACA_data
         linkLoggiaList = cornerData.combo_children
         for linkLoggia in linkLoggiaList:
-            Loggia = utils.getObjByID(linkLoggia.id)
+            loggiaLink = utils.getObjByID(linkLoggia.id)
             buildingSplice.addSplice(
-                fromBuilding= Loggia,
-                toBuilding= LoggiaNew,
+                fromBuilding= loggiaLink,
+                toBuilding= loggiaNew,
                 spliceType='corner'
             )
 
-    # 适配新的回廊边框
-    fitBoundBox(LoggiaNew)
+    # 5、适配新的回廊边框
+    fitBoundBox(loggiaNew)
 
-    return LoggiaNew
+    return loggiaNew
 
 # 转角处相邻廊间的屋顶裁剪
 def __add_loggia_intersection(fromLoggia:bpy.types.Object,
@@ -1138,18 +1118,29 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         utils.delObject(chiwenObj)
 
 # 标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向   
-def __signLoggiaBase(buildingObj:bpy.types.Object,
-                    dir):
-    Loggia,bData,oData = utils.getRoot(buildingObj)
+def __signLoggia(loggiaBase:bpy.types.Object,
+                     loggiaNew:bpy.types.Object,
+                     dir):
+    bData:acaData = loggiaBase.ACA_data
+    mData:acaData = loggiaNew.ACA_data
     
     # 标记直线延伸的方向
     if dir in ('E','W','N','S'):
         bData.loggia_sign += '/' + dir
+        # 新廊间记录相反方向
+        if dir == 'E':
+            mData.loggia_sign = '/W'
+        if dir == 'W':
+            mData.loggia_sign = '/E'
+        if dir == 'N':
+            mData.loggia_sign = '/S'
+        if dir == 'S':
+            mData.loggia_sign = '/N'
     
     # 标记转角延伸的方向
     else:
         # 原始廊间是横版，还是竖版？
-        zRot = Loggia.rotation_euler.z
+        zRot = loggiaBase.rotation_euler.z
         if (abs(zRot - math.radians(0)) < 0.001
             or abs(zRot - math.radians(180)) < 0.001):
             isWE = True
@@ -1163,6 +1154,12 @@ def __signLoggiaBase(buildingObj:bpy.types.Object,
                 bData.loggia_sign += '/E' 
             if dir in ('NW','SW'):
                 bData.loggia_sign += '/W' 
+
+            # 新廊间取转角后的反方向
+            if dir in ('NE','NW'):
+                mData.loggia_sign = '/S'
+            if dir in ('SE','SW'):
+                mData.loggia_sign = '/N'
         # 竖版廊间
         else:
             # 竖向延伸
@@ -1170,6 +1167,14 @@ def __signLoggiaBase(buildingObj:bpy.types.Object,
                 bData.loggia_sign += '/N' 
             if dir in ('SE','SW'):
                 bData.loggia_sign += '/S' 
+
+            # 新廊间取转角后的反方向
+            if dir in ('NE','SE'):
+                mData.loggia_sign = '/W'
+            if dir in ('SW','NW'):
+                mData.loggia_sign = '/E'
+
+    return
 
 # 标识转角廊间的相邻廊间，以便在做T形或X形交叉时找回参考廊间
 def __signLoggiaCorner(loggiaCorner:bpy.types.Object,
@@ -1195,7 +1200,7 @@ def __signLoggiaCorner(loggiaCorner:bpy.types.Object,
     return
 
 
-def __getExtendType(buildingObj:bpy.types.Object,
+def __getExtendType(loggia:bpy.types.Object,
                     dir):
     # 判断廊间的延伸类型：
     # I：一字延伸
@@ -1204,7 +1209,7 @@ def __getExtendType(buildingObj:bpy.types.Object,
     # X：十字延伸
     extendType = None
 
-    Loggia,bData,oData = utils.getRoot(buildingObj)
+    bData:acaData = loggia.ACA_data
 
     # 延伸廊间本身是否是转角廊间
     if bData.combo_type != con.COMBO_LOGGIA_CORNER:
