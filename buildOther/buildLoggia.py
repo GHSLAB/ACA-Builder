@@ -93,11 +93,19 @@ def loggia_extend(contextObj:bpy.types.Object,
     )
 
     # 4、转角结果的记录和标注 -------------------
-    # 标识原廊间和新廊间，以便panel上禁用不合理的延伸方向
-    __signLoggia(loggiaBase,LoggiaNew, dir)
+    # 各种场景下都标注新回廊
+    __signLoggiaNew(loggiaBase,LoggiaNew, dir)
 
-    # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
-    if loggiaCorner is not None:
+    # 一字延伸，L延伸，标注原廊间
+    if extendType in (EXTEND_TYPE.LINE,
+                      EXTEND_TYPE.CORNER):
+        __signLoggiaBase(loggiaBase, dir)
+    
+    # L延伸、T延伸、X延伸，标准转角回廊
+    if extendType in (EXTEND_TYPE.CORNER,
+                      EXTEND_TYPE.BRANCH,
+                      EXTEND_TYPE.CROSS):
+        # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
         __signLoggiaCorner(loggiaCorner,
                             loggiaBase,
                             LoggiaNew,
@@ -1000,15 +1008,50 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         utils.delObject(chiwenObj)
 
 # 标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向   
-def __signLoggia(loggiaBase:bpy.types.Object,
-                     loggiaNew:bpy.types.Object,
+def __signLoggiaBase(loggiaBase:bpy.types.Object,
                      dir):
     bData:acaData = loggiaBase.ACA_data
+    
+    # 标记直线延伸的方向
+    if dir in ('E','W','N','S'):
+        if dir not in bData.loggia_sign:
+            bData.loggia_sign += '/' + dir
+    
+    # 标记转角延伸的方向
+    else:
+        # 原始廊间是横版，还是竖版？
+        zRot = loggiaBase.rotation_euler.z
+        if (abs(zRot - math.radians(0)) < 0.001
+            or abs(zRot - math.radians(180)) < 0.001):
+            isWE = True
+        else:
+            isWE = False
+
+        # 横版廊间
+        if isWE:
+            # 横向延伸
+            if dir in ('NE','SE'):
+                bData.loggia_sign += '/E' 
+            if dir in ('NW','SW'):
+                bData.loggia_sign += '/W' 
+        # 竖版廊间
+        else:
+            # 竖向延伸
+            if dir in ('NE','NW'):
+                bData.loggia_sign += '/N' 
+            if dir in ('SE','SW'):
+                bData.loggia_sign += '/S' 
+
+    return
+
+# 标识原廊间的相邻廊间，以便panel上禁用不合理的延伸方向   
+def __signLoggiaNew(loggiaBase:bpy.types.Object,
+                     loggiaNew:bpy.types.Object,
+                     dir):
     mData:acaData = loggiaNew.ACA_data
     
     # 标记直线延伸的方向
     if dir in ('E','W','N','S'):
-        bData.loggia_sign += '/' + dir
         # 新廊间记录相反方向
         if dir == 'E':
             mData.loggia_sign = '/W'
@@ -1031,12 +1074,6 @@ def __signLoggia(loggiaBase:bpy.types.Object,
 
         # 横版廊间
         if isWE:
-            # 横向延伸
-            if dir in ('NE','SE'):
-                bData.loggia_sign += '/E' 
-            if dir in ('NW','SW'):
-                bData.loggia_sign += '/W' 
-
             # 新廊间取转角后的反方向
             if dir in ('NE','NW'):
                 mData.loggia_sign = '/S'
@@ -1044,12 +1081,6 @@ def __signLoggia(loggiaBase:bpy.types.Object,
                 mData.loggia_sign = '/N'
         # 竖版廊间
         else:
-            # 竖向延伸
-            if dir in ('NE','NW'):
-                bData.loggia_sign += '/N' 
-            if dir in ('SE','SW'):
-                bData.loggia_sign += '/S' 
-
             # 新廊间取转角后的反方向
             if dir in ('NE','SE'):
                 mData.loggia_sign = '/W'
@@ -1090,7 +1121,7 @@ def __signLoggiaCorner(loggiaCorner:bpy.types.Object,
         if dir == 'SW':sign = '/N/W'
     # 分支延伸
     if dir in ('E','W','N','S'):
-        sign = cornerData.loggia_sign + dir
+        sign = cornerData.loggia_sign + '/' + dir
     cornerData['loggia_sign'] = sign
 
     # 2、记录相邻廊间ID --------------------------
