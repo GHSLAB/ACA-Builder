@@ -101,7 +101,8 @@ def loggia_extend(contextObj:bpy.types.Object,
         __signLoggiaCorner(loggiaCorner,
                             loggiaBase,
                             LoggiaNew,
-                            extendType)
+                            extendType,
+                            dir)
 
     # 5、转角闭合判断 ----------------------------- 
     isConnected = False
@@ -128,59 +129,38 @@ def loggia_extend(contextObj:bpy.types.Object,
 
 # 生成回廊转角
 def __add_loggia_corner(loggiaBase:bpy.types.Object,
-                  dir):
-    # 1、准备 ----------------------------------
-    # 开启进度条
-    global isFinished,progress
-    isFinished = False
-    progress = 0
+                        dir):
+    bData:acaData = loggiaBase.ACA_data
 
-    # 参考廊间
-    Loggia = loggiaBase
-    bData:acaData = Loggia.ACA_data
-    dk = bData.DK   
+    # 1、创建转角回廊 -----------------------------
+    comboObj = utils.getComboRoot(loggiaBase)
+    # 创建转角根节点
+    loggiaCorner:bpy.types.Object = buildFloor.__addBuildingRoot(
+            _('回廊转角')
+            ,comboObj=comboObj # 传入combo对象做为父对象
+        )
+    # 从原回廊同步设置
+    from ..postproc import buildingCombo
+    buildingCombo.syncData(
+        fromBuilding=loggiaBase,
+        toBuilding=loggiaCorner,
+    )
+    # 重新设置转角柱网
+    cornerData:acaData = loggiaCorner.ACA_data
+    cornerData['combo_type'] = con.COMBO_LOGGIA_CORNER
+    cornerData['x_rooms'] = 1
+    cornerData['x_1'] = cornerData.y_1
+    cornerData['y_rooms'] = 1
 
+    # 2、控制位移 -----------------------------
     # 原始廊间是横版，还是竖版？
-    zRot = Loggia.rotation_euler.z
+    zRot = loggiaBase.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
         or abs(zRot - math.radians(180)) < 0.001):
         isWE = True
     else:
         isWE = False
-    
-    # 2、创建回廊转角对象 ---------------------
-    comboObj = utils.getComboRoot(loggiaBase)
-    # 回廊转角根节点
-    LoggiaCorner = buildFloor.__addBuildingRoot(
-            _('回廊转角')
-            ,comboObj=comboObj # 传入combo对象做为父对象
-        )
-    # 从回廊同步设置
-    from ..postproc import buildingCombo
-    buildingCombo.syncData(
-        fromBuilding=Loggia,
-        toBuilding=LoggiaCorner,
-    )
-    # 重新设置柱网，并打标识
-    cornerData:acaData = LoggiaCorner.ACA_data
-    cornerData['combo_type'] = con.COMBO_LOGGIA_CORNER
-    cornerData['x_rooms'] = 1
-    cornerData['x_1'] = cornerData.y_1
-    cornerData['y_rooms'] = 1
-    # 标注相邻廊间
-    if isWE: # 水平方向，颠倒东西向
-        if dir == 'NE':sign = '/N/W'
-        if dir == 'NW':sign = '/N/E'
-        if dir == 'SE':sign = '/S/W'
-        if dir == 'SW':sign = '/S/E'
-    else: # 垂直方向，颠倒南北向
-        if dir == 'NE':sign = '/S/E'
-        if dir == 'NW':sign = '/S/W'
-        if dir == 'SE':sign = '/N/E'
-        if dir == 'SW':sign = '/N/W'
-    cornerData['loggia_sign'] = sign
 
-    # 3、位移 ----------------------------
     offset_corner = bData.x_total/2 + bData.y_total/2
     # 横版，在廊间左右做转角
     if isWE:
@@ -194,114 +174,22 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
             offset_v = Vector((0,offset_corner,0))
         else:
             offset_v = Vector((0,-offset_corner,0))
-    LoggiaCorner.location = Loggia.location + offset_v 
+    loggiaCorner.location = loggiaBase.location + offset_v 
 
-    # 4、生成转角 ----------------------------
-    buildFloor.buildFloor(LoggiaCorner)
-    # 锁定在转角目录中
-    utils.focusCollByObj(LoggiaCorner)
-
-    # 5、屋顶控制 ----------------------------
-    # 5.1、裁剪位置
-    eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
-    if bData.use_dg:
-        eaveExt += bData.dg_extend
-    eaveExt += con.SPLICE_DEPTH_EXT_DK*dk/2
-
-    offset = eaveExt/2
-    buildingH = (bData.platform_height+bData.pillar_height)
-    if bData.use_dg:
-        buildingH += bData.dg_height
-    buildingH += bData.y_total / 2
-    buildingH += con.SPLICE_HEIGHT_EXT_DK*dk # 保险高度
-    boolCenter = Vector((offset,offset,buildingH/2))
-    # 做东南角SE
-    if ((isWE and dir == 'NE') # 横版向东北
-        or (not isWE and dir == 'SW') # 竖版向西南
-        ): 
-        boolCenter *= Vector((1,-1,1))
-        use_axis=(True,False,False)
-        use_bisect=(True,False,False)
-        use_flip=(True,False,False)
-    # 做东北角NE
-    if ((isWE and dir == 'SE') # 横版向东南
-        or (not isWE and dir == 'NW') # 竖版向西南
-        ): 
-        boolCenter *= Vector((1,1,1))
-        use_axis=(False,True,False)
-        use_bisect=(False,True,False)
-        use_flip=(False,False,False)
-    # 做西北角NW
-    if ((isWE and dir == 'SW') # 横版向东南
-        or (not isWE and dir == 'NE') # 竖版向西南
-        ): 
-        boolCenter *= Vector((-1,1,1))
-        use_axis=(True,False,False)
-        use_bisect=(True,False,False)
-        use_flip=(False,False,False)
-    # 做西南角SW
-    if ((isWE and dir == 'NW') # 横版向东南
-        or (not isWE and dir == 'SE') # 竖版向西南
-        ): 
-        boolCenter *= Vector((-1,-1,1))
-        use_axis=(False,True,False)
-        use_bisect=(False,True,False)
-        use_flip=(False,True,False)
-
-    # 5.2、转角裁剪 --------------------------------------
-    # 260409 务必在做45度镜像前做裁剪，以免产生水密问题
-    dim = (cornerData.x_total + eaveExt,
-            cornerData.y_total + eaveExt,
-            buildingH
-    )
-    boolCube = utils.addCube(
-        name=_("转角裁剪") + con.BOOL_SUFFIX,
-        location=boolCenter,
-        dimension=dim,
-        parent=LoggiaCorner,
-    )
-    utils.hideObjFace(boolCube)
-    utils.hideObj(boolCube)
-    # 直接对子对象应用布尔修改器
-    allChildren = utils.getChildrenHierarchy(LoggiaCorner)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE + '.Corner-Cut',
-            object=obj,
-            boolObj=boolCube,
-            operation='INTERSECT',
-        )
-
-    # 5.3、45度镜像 ------------------------------------------
-    diagnalObj = utils.addEmpty(
-        name = _('45度镜像') + con.BOOL_SUFFIX,
-        parent = LoggiaCorner,
-        rotation=(0,0,math.radians(45)),
-        location=(0,0,0)
-    )
-    utils.hideObj(diagnalObj)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierMirror(
-            object= obj,
-            mirrorObj=diagnalObj,
-            use_axis=use_axis,
-            use_bisect=use_bisect,
-            use_flip=use_flip,
-            use_merge=True,
-            name='45-Axis'
-        )
+    # 3、生成转角
+    buildFloor.buildFloor(loggiaCorner)
     
-    # 更新边框
-    fitBoundBox(LoggiaCorner)
+    # 4、拼接裁剪
+    buildingSplice.addSplice(
+        fromBuilding=loggiaCorner,
+        spliceType='diagonal',
+        dir=dir,
+    )
 
-    # 关闭进度条
-    isFinished = True
+    # 5、更新边框
+    fitBoundBox(loggiaCorner)
 
-    return LoggiaCorner
+    return loggiaCorner
 
 # 更新转角
 # 用于在转角上做丁字或十字交叉
@@ -1174,14 +1062,38 @@ def __signLoggia(loggiaBase:bpy.types.Object,
 def __signLoggiaCorner(loggiaCorner:bpy.types.Object,
                        loggiaBase:bpy.types.Object,
                        loggiaNew:bpy.types.Object,
-                       extendType):
+                       extendType,
+                       dir):
     # 一字延伸不涉及转角廊间标注
     if extendType == EXTEND_TYPE.LINE:
         return
     
-    # 转角ID
     cornerData:acaData = loggiaCorner.ACA_data
 
+    # 1、标注相邻廊间方向 --------------------------
+    # 原始廊间是横版，还是竖版？
+    zRot = loggiaBase.rotation_euler.z
+    if (abs(zRot - math.radians(0)) < 0.001
+        or abs(zRot - math.radians(180)) < 0.001):
+        isWE = True
+    else:
+        isWE = False
+    if isWE: # 水平方向，颠倒东西向
+        if dir == 'NE':sign = '/N/W'
+        if dir == 'NW':sign = '/N/E'
+        if dir == 'SE':sign = '/S/W'
+        if dir == 'SW':sign = '/S/E'
+    else: # 垂直方向，颠倒南北向
+        if dir == 'NE':sign = '/S/E'
+        if dir == 'NW':sign = '/S/W'
+        if dir == 'SE':sign = '/N/E'
+        if dir == 'SW':sign = '/N/W'
+    # 分支延伸
+    if dir in ('E','W','N','S'):
+        sign = cornerData.loggia_sign + dir
+    cornerData['loggia_sign'] = sign
+
+    # 2、记录相邻廊间ID --------------------------
     # 老廊间关联转角(仅需在L转角记录一次)
     if extendType == EXTEND_TYPE.CORNER:
         childID = cornerData.combo_children.add()

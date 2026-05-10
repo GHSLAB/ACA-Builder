@@ -15,8 +15,13 @@ from .. import utils
 # 建筑拼接
 # ACA_OT_SPLICE_BUILDING会将activeObject传入fromBuilding
 def addSplice(fromBuilding:bpy.types.Object,
-                toBuilding:bpy.types.Object,
-                spliceType=None):
+                toBuilding:bpy.types.Object = None,
+                spliceType=None,
+                dir='',):
+    # 如果拼接为单个建筑的处理，不需要toBuilding
+    if toBuilding is None:
+        toBuilding = fromBuilding
+    
     bData:acaData = fromBuilding.ACA_data
     mData:acaData = toBuilding.ACA_data
 
@@ -52,11 +57,18 @@ def addSplice(fromBuilding:bpy.types.Object,
         )
     
     if spliceType == 'corner':
-        utils.outputMsg(_("拼接建筑：回廊转角..."))
+        utils.outputMsg(_("拼接建筑：回廊瓦面拼接..."))
         result = __unionCrossL(
             fromBuilding,
             toBuilding,
             comboObj,
+        )
+
+    if spliceType == 'diagonal':
+        utils.outputMsg(_("拼接建筑：回廊转角镜像..."))
+        result = __unionDiagonal(
+            fromBuilding,
+            dir,
         )
     
     if spliceType == 'goulianda':
@@ -3100,4 +3112,126 @@ def __unionExtend(fromBuilding:bpy.types.Object,
             operation='INTERSECT'
         )
 
+    return {'FINISHED'}
+
+# 将一个建筑做45度对称，以形成L转角
+def __unionDiagonal(building:bpy.types.Object,
+                    dir, # 方向：NW,NE,SW,SE
+                    ):
+    # 0、验证 -----------------
+    if not hasattr(building,'ACA_data'):
+        return {'CANCELLED'}
+    
+    bData:acaData = building.ACA_data
+
+    if not bData.aca_type == con.ACA_TYPE_BUILDING:
+        return {'CANCELLED'}
+    
+    dk = bData.DK
+
+    # 1、数据准备 -----------------
+    # 判断建筑是横版还是竖版
+    zRot = building.rotation_euler.z
+    if (abs(zRot - math.radians(0)) < 0.001
+        or abs(zRot - math.radians(180)) < 0.001):
+        isWE = True
+    else:
+        isWE = False
+
+    # 计算裁剪中心boolCenter
+    eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
+    if bData.use_dg:
+        eaveExt += bData.dg_extend
+    eaveExt += con.SPLICE_DEPTH_EXT_DK*dk/2
+    offset = eaveExt/2
+    buildingH = (bData.platform_height+bData.pillar_height)
+    if bData.use_dg:
+        buildingH += bData.dg_height
+    buildingH += bData.y_total / 2
+    buildingH += con.SPLICE_HEIGHT_EXT_DK*dk # 保险高度
+    boolCenter = Vector((offset,offset,buildingH/2))
+
+    # 做东南角SE
+    if ((isWE and dir == 'NE') # 横版向东北
+        or (not isWE and dir == 'SW') # 竖版向西南
+        ): 
+        boolCenter *= Vector((1,-1,1))
+        use_axis=(True,False,False)
+        use_bisect=(True,False,False)
+        use_flip=(True,False,False)
+    # 做东北角NE
+    if ((isWE and dir == 'SE') # 横版向东南
+        or (not isWE and dir == 'NW') # 竖版向西南
+        ): 
+        boolCenter *= Vector((1,1,1))
+        use_axis=(False,True,False)
+        use_bisect=(False,True,False)
+        use_flip=(False,False,False)
+    # 做西北角NW
+    if ((isWE and dir == 'SW') # 横版向东南
+        or (not isWE and dir == 'NE') # 竖版向西南
+        ): 
+        boolCenter *= Vector((-1,1,1))
+        use_axis=(True,False,False)
+        use_bisect=(True,False,False)
+        use_flip=(False,False,False)
+    # 做西南角SW
+    if ((isWE and dir == 'NW') # 横版向东南
+        or (not isWE and dir == 'SE') # 竖版向西南
+        ): 
+        boolCenter *= Vector((-1,-1,1))
+        use_axis=(False,True,False)
+        use_bisect=(False,True,False)
+        use_flip=(False,True,False)
+
+    # 2、转角裁剪 --------------------------------------
+    # 260409 务必在做45度镜像前做裁剪，以免产生水密问题
+    dim = (bData.x_total + eaveExt,
+            bData.y_total + eaveExt,
+            buildingH
+    )
+    boolCube = utils.addCube(
+        name=_("转角裁剪") + con.BOOL_SUFFIX,
+        location=boolCenter,
+        dimension=dim,
+        parent=building,
+    )
+    utils.hideObjFace(boolCube)
+    utils.hideObj(boolCube)
+    # 直接对子对象应用布尔修改器
+    allChildren = utils.getChildrenHierarchy(building)
+    for obj in allChildren:
+        # 跳过bool对象
+        if con.BOOL_SUFFIX  in obj.name : continue
+        utils.addModifierBoolean(
+            name=con.POSTPROC_SPLICE + '.Corner-Cut',
+            object=obj,
+            boolObj=boolCube,
+            operation='INTERSECT',
+        )
+    
+    # 3、45度镜像 ---------------------
+    # 添加对称轴
+    diagnalObj = utils.addEmpty(
+        name = _('45度镜像') + con.BOOL_SUFFIX,
+        parent = building,
+        rotation=(0,0,math.radians(45)),
+        location=(0,0,0)
+    )
+    utils.hideObj(diagnalObj)
+
+    # 添加转角对称
+    allChildren = utils.getChildrenHierarchy(building)
+    for obj in allChildren:
+        # 跳过bool对象
+        if con.BOOL_SUFFIX  in obj.name : continue
+        utils.addModifierMirror(
+            object= obj,
+            mirrorObj=diagnalObj,
+            use_axis=use_axis,
+            use_bisect=use_bisect,
+            use_flip=use_flip,
+            use_merge=True,
+            name='45-Axis'
+        )
     return {'FINISHED'}
