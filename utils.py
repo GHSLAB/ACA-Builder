@@ -4544,3 +4544,27 @@ def getObjectsBounds(objects: list) -> dict:
 def clearModifiers(obj:bpy.types.Object):
     for mod in reversed(obj.modifiers):
         obj.modifiers.remove(mod)
+
+# 复制建筑
+def copyBuilding(building:bpy.types.Object,
+                 newName=None):
+    # 验证building
+    if not hasattr(building,'ACA_data'):
+        return None
+    
+    if building.ACA_data.aca_type != con.ACA_TYPE_BUILDING:
+        return None
+
+    # 找到建筑所在目录
+    buildingColl = building.users_collection[0]
+    
+    # 复制目录
+    if newName is None:
+        newName = buildingColl.name
+    buildingNewColl = copyCollection(
+        buildingColl.name,newName)
+
+    # 找到新建筑，默认集合第一个就是新建筑
+    buildingNew:bpy.types.Object = buildingNewColl.objects[0]
+
+    return buildingNew

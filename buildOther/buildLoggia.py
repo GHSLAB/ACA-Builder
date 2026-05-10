@@ -399,11 +399,8 @@ def __update_loggia_corner(loggiaCorner:bpy.types.Object,
         # 3、复制转角屋，以便拼接丁字转角 ----------------------------------
         # 应该在转角屋禁用45度对称后复制
         # 应该在转角屋裁剪之前复制，以免复制到转角屋的裁剪修改器
-        cornerColl = loggiaCorner.users_collection[0]
-        cornerCopyColl = utils.copyCollection(
-            src_coll_name=cornerColl.name,
-            new_coll_name=cornerColl.name + '.' + _('丁字转角'))
-        cornerCopy = cornerCopyColl.objects[0]
+        cornerCopy = utils.copyBuilding(loggiaCorner,
+            loggiaCorner.name + '.' + _('丁字转角'))
         # 旋转并交叉
         cornerCopy.rotation_euler.z += math.radians(90)
 
@@ -518,10 +515,7 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
     bData:acaData = loggiaBase.ACA_data
 
     # 1、基于原廊间复制 --------------------------------
-    loggiaColl = loggiaBase.users_collection[0]
-    loggiaNewColl = utils.copyCollection(
-        loggiaColl.name,loggiaColl.name)
-    loggiaNew:bpy.types.Object = loggiaNewColl.objects[0]
+    loggiaNew = utils.copyBuilding(loggiaBase)
 
     # 数据初始化
     mData:acaData = loggiaNew.ACA_data
