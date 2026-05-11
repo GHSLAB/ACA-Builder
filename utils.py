@@ -1295,6 +1295,138 @@ def addModifierBoolean(
     modBool.material_mode = 'TRANSFER'
     return
 
+# 批量为建筑子对象添加修改器
+# 通过getChildrenHierarchy获取所有子对象，并支持过滤条件
+def addBuildingModifer(
+        buildingObj: bpy.types.Object,
+        modifier_type: str,  # 'BOOLEAN', 'MIRROR' 等
+        modifier_name: str = '',
+        skip_bool_obj: bool = True,  # 是否跳过bool对象
+        skip_collections: list = [],  # 要跳过的集合名称列表
+        only_collections: list = [],  # 仅处理的集合名称列表（优先级高于skip）
+        skip_obj_names: list = [],  # 要跳过的对象名称列表（部分匹配）
+        smooth_pillar: bool = False,  # 是否对柱子做平滑处理
+        **kwargs  # 传递给具体修改器函数的参数
+):
+    """
+    批量为建筑子对象添加修改器
+    
+    参数:
+        buildingObj: 建筑根对象
+        modifier_type: 修改器类型，支持 'BOOLEAN', 'MIRROR'
+        modifier_name: 修改器名称
+        skip_bool_obj: 是否跳过bool对象（名称包含BOOL_SUFFIX的对象）
+        skip_collections: 要跳过的集合名称列表（部分匹配）
+        only_collections: 仅处理的集合名称列表（部分匹配，优先级高于skip）
+        skip_obj_names: 要跳过的对象名称列表（部分匹配）
+        smooth_pillar: 是否对柱子做平滑处理（裁剪后柱体normal异常）
+        **kwargs: 传递给具体修改器函数的参数
+            - 对于BOOLEAN: boolObj, operation, solver
+            - 对于MIRROR: mirrorObj, use_axis, use_bisect, use_flip, use_merge
+    
+    返回:
+        处理的对象数量
+    """
+    from .const import ACA_Consts as con
+    from .locale.i18n import _
+    
+    if buildingObj is None:
+        return 0
+    
+    # 获取所有子对象
+    children = getChildrenHierarchy(buildingObj)
+    
+    processed_count = 0
+    
+    for obj in children:
+        obj: bpy.types.Object
+        
+        # 跳过bool对象
+        if skip_bool_obj and con.BOOL_SUFFIX in obj.name:
+            continue
+        
+        # 跳过指定名称的对象
+        if skip_obj_names:
+            should_skip = False
+            for skip_name in skip_obj_names:
+                if skip_name in obj.name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        # 获取对象所属集合名称
+        coll_name = ''
+        if obj.users_collection:
+            coll_name = obj.users_collection[0].name
+        
+        # 如果指定了only_collections，则仅处理匹配的对象
+        if only_collections:
+            should_process = False
+            for only_coll in only_collections:
+                if only_coll in coll_name:
+                    should_process = True
+                    break
+            if not should_process:
+                continue
+        
+        # 如果指定了skip_collections，则跳过匹配的对象
+        if skip_collections:
+            should_skip = False
+            for skip_coll in skip_collections:
+                if skip_coll in coll_name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        # 根据修改器类型调用对应的函数
+        if modifier_type == 'BOOLEAN':
+            boolObj = kwargs.get('boolObj')
+            operation = kwargs.get('operation', 'DIFFERENCE')
+            solver = kwargs.get('solver')
+            
+            if boolObj is None:
+                continue
+            
+            addModifierBoolean(
+                object=obj,
+                boolObj=boolObj,
+                name=modifier_name if modifier_name else 'Boolean',
+                operation=operation,
+                solver=solver
+            )
+            processed_count += 1
+            
+        elif modifier_type == 'MIRROR':
+            mirrorObj = kwargs.get('mirrorObj')
+            use_axis = kwargs.get('use_axis', (False, False, False))
+            use_bisect = kwargs.get('use_bisect', (False, False, False))
+            use_flip = kwargs.get('use_flip', (False, False, False))
+            use_merge = kwargs.get('use_merge', False)
+            merge_threshold = kwargs.get('merge_threshold', 0.0001)
+            
+            if mirrorObj is None:
+                continue
+            
+            addModifierMirror(
+                object=obj,
+                mirrorObj=mirrorObj,
+                use_axis=use_axis,
+                use_bisect=use_bisect,
+                use_flip=use_flip,
+                use_merge=use_merge,
+                merge_threshold=merge_threshold,
+                name=modifier_name if modifier_name else 'Mirror'
+            )
+            processed_count += 1
+        
+        # 对柱子做平滑处理（裁剪后柱体normal异常）
+        if smooth_pillar and _('柱子') in obj.name:
+            shaderSmooth(obj)
+    
+    return processed_count
+
 # 应用所有修改器
 def applyAllModifer(object:bpy.types.Object):
     if object == None: return

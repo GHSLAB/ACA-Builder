@@ -684,39 +684,29 @@ def __unionGoulianda(fromBuilding:bpy.types.Object,
         utils.hideObj(boolObj)
 
         # 4、添加bool modifier
-        fromChildren = utils.getChildrenHierarchy(fromBuilding)
-        for obj in fromChildren:
-            obj:bpy.types.Object
-            # 跳过bool对象
-            if con.BOOL_SUFFIX  in obj.name : continue
-            # 跳过台基、柱网、装修
-            collName = obj.users_collection[0].name
-            if con.COLL_NAME_BASE in collName : continue
-            if con.COLL_NAME_PILLAR in collName : continue
-            if con.COLL_NAME_WALL in collName : continue
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
+        # 跳过台基、柱网、装修
+        skip_colls = [
+            con.COLL_NAME_BASE,
+            con.COLL_NAME_PILLAR,
+            con.COLL_NAME_WALL,
+        ]
+        utils.addBuildingModifer(
+            buildingObj=fromBuilding,
+            modifier_type='BOOLEAN',
+            modifier_name=con.POSTPROC_SPLICE,
+            skip_collections=skip_colls,
+            boolObj=boolObj,
+            operation='INTERSECT',
+        )
 
-        toChildren = utils.getChildrenHierarchy(toBuilding)
-        for obj in toChildren:
-            obj:bpy.types.Object
-            # 跳过bool对象
-            if con.BOOL_SUFFIX  in obj.name : continue
-            # 跳过台基、柱网、装修
-            collName = obj.users_collection[0].name
-            if con.COLL_NAME_BASE in collName : continue
-            if con.COLL_NAME_PILLAR in collName : continue
-            if con.COLL_NAME_WALL in collName : continue
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
+        utils.addBuildingModifer(
+            buildingObj=toBuilding,
+            modifier_type='BOOLEAN',
+            modifier_name=con.POSTPROC_SPLICE,
+            skip_collections=skip_colls,
+            boolObj=boolObj,
+            operation='DIFFERENCE',
+        )
 
     # 二、裁剪屋身(台基、柱网、装修) ------------------------
     # 取主建筑临近副建筑的额枋外皮
@@ -750,41 +740,30 @@ def __unionGoulianda(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 4、添加bool modifier
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_BASE in collName 
-            or con.COLL_NAME_PILLAR in collName
-            or con.COLL_NAME_WALL in collName):
-                utils.addModifierBoolean(
-                    name=con.POSTPROC_SPLICE,
-                    object=obj,
-                    boolObj=boolObj,
-                    operation='INTERSECT',
-                )
+    # 仅裁剪台基、柱网、装修
+    only_colls = [
+        con.COLL_NAME_BASE,
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls,
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过板门（避免裁剪门槛石）
-        if _('板门')  in obj.name : continue
-        # 仅裁剪台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_BASE in collName 
-            or con.COLL_NAME_PILLAR in collName
-            or con.COLL_NAME_WALL in collName):
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls,
+        skip_obj_names=[_('板门')],  # 跳过板门（避免裁剪门槛石）
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
     return {'FINISHED'}
 
@@ -851,22 +830,20 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 添加bool modifier
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象、柱网
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName : continue
-        if con.COLL_NAME_PILLAR in collName : continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='DIFFERENCE',
-        )
+    # 跳过台基、柱网、装修
+    skip_colls = [
+        con.COLL_NAME_BASE,
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
     # 2、抱厦屋顶裁剪：宽度到悬山外侧
     # 裁剪体尺寸
@@ -893,22 +870,14 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 添加bool modifier
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName : continue
-        if con.COLL_NAME_PILLAR in collName : continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='INTERSECT',
-        )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 二、裁剪柱网 -------------------------------
     # 沿着主建筑的檐面额枋进行裁剪，以同时保证不破坏主建筑的额枋，同时不产生柱础的重叠
@@ -937,42 +906,31 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 绑定boolean
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪柱网层
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName:
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if  _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪柱网层、装修层
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_PILLAR in collName
-            # 抱厦的装修也按这个范围裁剪，包括雀替等
-            or con.COLL_NAME_WALL in collName) :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
-        if  _('柱子') in obj.name:
-            # 裁剪后柱体normal异常，做平滑
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_PILLAR],
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+        smooth_pillar=True,
+    )
+    
+    # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
+    only_colls_pillar_wall = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls_pillar_wall,
+        boolObj=boolObj,
+        operation='INTERSECT',
+        smooth_pillar=True,
+    )
     
     # 三、裁剪台基 --------------------------------
     # 从柱做45度斜切
@@ -1057,34 +1015,24 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
     utils.hideObjFace(boolObj)
     utils.hideObj(boolObj)
 
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪台基层
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪台基层
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
+    # 仅裁剪台基
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BASE],
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
+    
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BASE],
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 四、裁剪抱厦的博缝板
     # 以主建筑的瓦面为基础进行拉伸
@@ -1146,20 +1094,14 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
     utils.hideObjFace(tileGrid_copy)
     utils.hideObj(tileGrid_copy)
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪山花望板层
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BOARD in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=tileGrid_copy,
-                operation='DIFFERENCE',
-            )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BOARD],
+        boolObj=tileGrid_copy,
+        operation='DIFFERENCE',
+    )
 
     return {'FINISHED'}
 
@@ -1236,40 +1178,29 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 添加bool modifier
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName : continue
-        if con.COLL_NAME_PILLAR in collName : continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='DIFFERENCE',
-        )
+    # 跳过台基、柱网、装修
+    skip_colls = [
+        con.COLL_NAME_BASE,
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
-    # 添加bool modifier
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过台基、柱网、装修
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName : continue
-        if con.COLL_NAME_PILLAR in collName : continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='INTERSECT',
-        )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 二、裁剪柱网 -------------------------------
     # 沿着主建筑的檐面额枋进行裁剪，以同时保证不破坏主建筑的额枋，同时不产生柱础的重叠
@@ -1297,43 +1228,31 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 绑定boolean
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪柱网
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_PILLAR],
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+        smooth_pillar=True,
+    )
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪柱网和装修
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_PILLAR in collName
-            # 抱厦的装修也按这个范围裁剪，包括雀替等
-            or con.COLL_NAME_WALL in collName) :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
+    only_colls_pillar_wall = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls_pillar_wall,
+        boolObj=boolObj,
+        operation='INTERSECT',
+        smooth_pillar=True,
+    )
     
     # 三、裁剪台基 --------------------------------
     # 从柱做45度斜切
@@ -1417,35 +1336,24 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
     utils.hideObjFace(boolObj)
     utils.hideObj(boolObj)
 
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 仅裁剪台基
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
+    # 仅裁剪台基
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BASE],
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪台基
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BASE in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BASE],
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 四、裁剪抱厦的博缝板
     # 以主建筑的瓦面为基础进行拉伸
@@ -1506,20 +1414,14 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
     utils.hideObjFace(tileGrid_copy)
     utils.hideObj(tileGrid_copy)
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪山花望板
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_BOARD in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=tileGrid_copy,
-                operation='DIFFERENCE',
-            )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_BOARD],
+        boolObj=tileGrid_copy,
+        operation='DIFFERENCE',
+    )
 
     return {'FINISHED'}
 
@@ -1864,40 +1766,34 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
     
     # 5、绑定boolean
-    # 添加bool modifier
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过装修、梁架、柱网
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_WALL in collName : continue
-        if con.COLL_NAME_BEAM in collName : continue
-        if con.COLL_NAME_PILLAR in collName: continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='DIFFERENCE',
-        )
+    # 跳过装修、梁架、柱网
+    skip_colls = [
+        con.COLL_NAME_WALL,
+        con.COLL_NAME_BEAM,
+        con.COLL_NAME_PILLAR,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
-    # 添加bool modifier
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过装修、柱网（保留抱厦的梁架）
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName: continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='INTERSECT',
-        )
+    # 跳过装修、柱网（保留抱厦的梁架）
+    skip_colls_from = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls_from,
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 二、裁剪柱网 -------------------------------
     # 1、丁字抱厦相交的开间裁剪
@@ -2041,43 +1937,31 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 绑定boolean
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪柱网（不裁剪主建筑装修）
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网（不裁剪主建筑装修）
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_PILLAR],
+        boolObj=boolObj,
+        operation='INTERSECT',
+        smooth_pillar=True,
+    )
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 裁剪柱网和装修
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_PILLAR in collName
-            # 抱厦的装修也按这个范围裁剪，包括雀替等
-            or con.COLL_NAME_WALL in collName) :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
+    only_colls_pillar_wall = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls_pillar_wall,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+        smooth_pillar=True,
+    )
 
     # 回收临时屋面
     utils.delObject(fromRoof_copy)
@@ -2376,40 +2260,34 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
     
     # 5、绑定boolean
-    # 添加bool modifier
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过装修、梁架、柱网
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_WALL in collName : continue
-        if con.COLL_NAME_BEAM in collName : continue
-        if con.COLL_NAME_PILLAR in collName: continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='DIFFERENCE',
-        )
+    # 跳过装修、梁架、柱网
+    skip_colls = [
+        con.COLL_NAME_WALL,
+        con.COLL_NAME_BEAM,
+        con.COLL_NAME_PILLAR,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+    )
 
-    # 添加bool modifier
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        # 跳过装修、柱网（保留抱厦的梁架）
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName: continue
-        if con.COLL_NAME_WALL in collName : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolObj,
-            operation='INTERSECT',
-        )
+    # 跳过装修、柱网（保留抱厦的梁架）
+    skip_colls_from = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        skip_collections=skip_colls_from,
+        boolObj=boolObj,
+        operation='INTERSECT',
+    )
 
     # 二、裁剪柱网 -------------------------------
     # 1、丁字抱厦相交的开间裁剪
@@ -2550,43 +2428,31 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
     utils.hideObj(boolObj)
 
     # 绑定boolean
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 仅裁剪柱网（不裁剪主建筑装修）
-        collName = obj.users_collection[0].name
-        if con.COLL_NAME_PILLAR in collName :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='INTERSECT',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网（不裁剪主建筑装修）
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=[con.COLL_NAME_PILLAR],
+        boolObj=boolObj,
+        operation='INTERSECT',
+        smooth_pillar=True,
+    )
 
-    fromChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in fromChildren:
-        obj:bpy.types.Object
-        # 跳过bool对象
-        if con.BOOL_SUFFIX in obj.name : continue
-        # 裁剪柱网和装修
-        collName = obj.users_collection[0].name
-        if (con.COLL_NAME_PILLAR in collName
-            # 抱厦的装修也按这个范围裁剪，包括雀替等
-            or con.COLL_NAME_WALL in collName) :
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolObj,
-                operation='DIFFERENCE',
-            )
-        # 裁剪后柱体normal异常，做平滑
-        if _('柱子') in obj.name:
-            utils.shaderSmooth(obj)
+    # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
+    only_colls_pillar_wall = [
+        con.COLL_NAME_PILLAR,
+        con.COLL_NAME_WALL,
+    ]
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        only_collections=only_colls_pillar_wall,
+        boolObj=boolObj,
+        operation='DIFFERENCE',
+        smooth_pillar=True,
+    )
 
     # 回收临时屋面
     utils.delObject(fromRoof_copy)
@@ -2948,26 +2814,20 @@ def __unionCrossL(fromBuilding:bpy.types.Object,
     utils.delOrphan()
 
     # 应用裁剪 -------------------------------------------
-    allChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=intersectionObj,
-            operation='INTERSECT'
-        )
-    allChildren = utils.getChildrenHierarchy(fromBuilding)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=intersectionObj,
-            operation='DIFFERENCE'
-        )
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        boolObj=intersectionObj,
+        operation='INTERSECT',
+    )
+    utils.addBuildingModifer(
+        buildingObj=fromBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        boolObj=intersectionObj,
+        operation='DIFFERENCE',
+    )
 
     return {'FINISHED'}
 
@@ -3047,16 +2907,13 @@ def __unionExtend(fromBuilding:bpy.types.Object,
         utils.hideObjFace(boolCube_from)
         utils.hideObj(boolCube_from)
 
-        fromChildren = utils.getChildrenHierarchy(fromBuilding)
-        for obj in fromChildren:
-            if con.BOOL_SUFFIX in obj.name:
-                continue
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE,
-                object=obj,
-                boolObj=boolCube_from,
-                operation='INTERSECT'
-            )
+        utils.addBuildingModifer(
+            buildingObj=fromBuilding,
+            modifier_type='BOOLEAN',
+            modifier_name=con.POSTPROC_SPLICE,
+            boolObj=boolCube_from,
+            operation='INTERSECT',
+        )
 
     # 二、裁剪新廊间（toBuilding）------------------------------------
     # 判断建筑方向
@@ -3102,16 +2959,13 @@ def __unionExtend(fromBuilding:bpy.types.Object,
     utils.hideObjFace(boolCube_to)
     utils.hideObj(boolCube_to)
 
-    toChildren = utils.getChildrenHierarchy(toBuilding)
-    for obj in toChildren:
-        if con.BOOL_SUFFIX in obj.name:
-            continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE,
-            object=obj,
-            boolObj=boolCube_to,
-            operation='INTERSECT'
-        )
+    utils.addBuildingModifer(
+        buildingObj=toBuilding,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE,
+        boolObj=boolCube_to,
+        operation='INTERSECT',
+    )
 
     return {'FINISHED'}
 
@@ -3196,16 +3050,13 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     utils.hideObjFace(boolCube)
     utils.hideObj(boolCube)
     # 直接对子对象应用布尔修改器
-    allChildren = utils.getChildrenHierarchy(loggiaCorner)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierBoolean(
-            name=con.POSTPROC_SPLICE + '.Corner-Cut',
-            object=obj,
-            boolObj=boolCube,
-            operation='INTERSECT',
-        )
+    utils.addBuildingModifer(
+        buildingObj=loggiaCorner,
+        modifier_type='BOOLEAN',
+        modifier_name=con.POSTPROC_SPLICE + '.Corner-Cut',
+        boolObj=boolCube,
+        operation='INTERSECT',
+    )
     
     # 3、45度镜像 ---------------------
     # 添加对称轴
@@ -3218,17 +3069,14 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     utils.hideObj(diagnalObj)
 
     # 添加转角对称
-    allChildren = utils.getChildrenHierarchy(loggiaCorner)
-    for obj in allChildren:
-        # 跳过bool对象
-        if con.BOOL_SUFFIX  in obj.name : continue
-        utils.addModifierMirror(
-            object= obj,
-            mirrorObj=diagnalObj,
-            use_axis=use_axis,
-            use_bisect=use_bisect,
-            use_flip=use_flip,
-            use_merge=True,
-            name='45-Axis'
-        )
+    utils.addBuildingModifer(
+        buildingObj=loggiaCorner,
+        modifier_type='MIRROR',
+        modifier_name='45-Axis',
+        mirrorObj=diagnalObj,
+        use_axis=use_axis,
+        use_bisect=use_bisect,
+        use_flip=use_flip,
+        use_merge=True,
+    )
     return {'FINISHED'}
