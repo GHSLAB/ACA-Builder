@@ -900,8 +900,7 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
         # 前出抱厦的定位
         boolY *= -1
     boolZ = boolHeight/2
-
-    # 位置按主建筑转换
+    # 位置按抱厦矩阵转换
     loc = Vector((0,boolY,boolZ))
     loc = fromBuilding.matrix_local @ loc
     boolObj = utils.addCube(
@@ -1225,8 +1224,8 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
         # 前出抱厦的定位
         boolY *= -1
     boolZ = boolHeight/2
-    # 位置按主建筑转换
     loc = Vector((0,boolY,boolZ))
+    # 位置按抱厦矩阵转换
     loc = fromBuilding.matrix_local @ loc
     boolObj = utils.addCube(
         name=_("平行抱厦-歇山-柱网") + con.BOOL_SUFFIX ,
@@ -1829,14 +1828,11 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         # 宽：包裹主建筑檐面额枋
         boolWidth = mData.x_total + con.EFANG_LARGE_Y*dk + 0.01
     boolHeight = buildingH
-    # 251219 以主建筑坐标为依据
-    boolY = toBuilding.location.y
     boolZ = boolHeight/2
-    # 位置按主建筑转换
-    loc = Vector((0,boolY,boolZ))
-    # 260506 柱网裁剪应该绑定在主建筑位置
-    # loc = fromBuilding.matrix_local @ loc
+    # 260511 柱网居中对齐主建筑，并相对于comboRoot矩阵转换
+    loc = Vector((0,0,boolZ))
     loc = toBuilding.matrix_local @ loc
+    # 添加柱网boolCube，绑定在comboRoot下
     boolObj = utils.addCube(
         name=_("丁字抱厦-柱网") + con.BOOL_SUFFIX ,
         location=loc,
@@ -2323,12 +2319,11 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
         # 宽：包裹主建筑檐面额枋
         boolWidth = mData.x_total + con.EFANG_LARGE_Y*dk + 0.01
     boolHeight = buildingH
-    # 251219 以主建筑坐标为依据
-    boolY = toBuilding.location.y
     boolZ = boolHeight/2
-    # 位置按主建筑转换
-    loc = Vector((0,boolY,boolZ))
-    loc = fromBuilding.matrix_local @ loc
+    # 260511 柱网居中对齐主建筑，并相对于comboRoot矩阵转换
+    loc = Vector((0,0,boolZ))
+    loc = toBuilding.matrix_local @ loc
+    # 添加柱网boolCube，绑定在comboRoot下
     boolObj = utils.addCube(
         name=_("十字抱厦-柱网") + con.BOOL_SUFFIX ,
         location=loc,
