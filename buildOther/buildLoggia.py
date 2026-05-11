@@ -477,8 +477,8 @@ def __cut_base_loggia(baseLoggia:bpy.types.Object,
     return
 
 # 转角闭合判断，做转角时连接廊间和廊间
-def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
-    bData:acaData = LoggiaNew.ACA_data
+def __connect_loggia_loggia(loggiaNew:bpy.types.Object,dir):
+    bData:acaData = loggiaNew.ACA_data
 
     # 一字廊间撞转角
     if dir == 'N': dir2 = 'S'
@@ -486,7 +486,7 @@ def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
     if dir == 'W': dir2 = 'E'
     if dir == 'E': dir2 = 'W'
     # L廊间撞转角
-    if LoggiaNew.rotation_euler.z == 0:
+    if loggiaNew.rotation_euler.z == 0:
         if dir in ('NW','SW'): 
             dir = 'W'
             dir2 = 'E'
@@ -501,14 +501,13 @@ def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
             dir = 'S'
             dir2 = 'N'
 
-    # 找到根目录
-    RootColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
+    # 找到combo根对象
+    comboObj = utils.getComboRoot(loggiaNew)
     connectObj = None
     # 遍历根目录下的每个建筑
-    for loggiaObj in RootColl.objects:
+    for loggiaObj in comboObj.children:
         # 跳过新建的廊间
-        if loggiaObj == LoggiaNew: continue
+        if loggiaObj == loggiaNew: continue
 
         # 仅遍历廊间
         if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA:
@@ -516,7 +515,7 @@ def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
 
         # 只取3位小数，否则无法比较
         loggiaLoc = utils.round_vector(loggiaObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
+        newLoggiaLoc = utils.round_vector(loggiaNew.location)
         distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
         roomdis = bData.x_total
         # 判断新廊间与现有廊间是否接近（面阔宽度）
@@ -544,36 +543,35 @@ def __connect_loggia_loggia(LoggiaNew:bpy.types.Object,dir):
     # print("找到待闭合廊间：" + connectObj.name)
 
     # 廊间接头处裁剪
-    __cut_base_loggia(LoggiaNew,dir)
+    __cut_base_loggia(loggiaNew,dir)
     __cut_base_loggia(connectObj,dir2)
     
     # 新廊间继承重叠廊间的标识
     connected_sign = connectObj.ACA_data.loggia_sign
-    new_sign =  LoggiaNew.ACA_data.loggia_sign
+    new_sign =  loggiaNew.ACA_data.loggia_sign
 
-    LoggiaNew.ACA_data['loggia_sign'] += connected_sign
+    loggiaNew.ACA_data['loggia_sign'] += connected_sign
     connectObj.ACA_data['loggia_sign'] += new_sign
 
     # 重新处理螭吻的显示
-    __setLoggiaChiwen(LoggiaNew,dir)
+    __setLoggiaChiwen(loggiaNew,dir)
     __setLoggiaChiwen(connectObj,dir)
 
     # print("廊间与廊间的闭合")
     return True
 
 # 延伸时，尝试连接廊间和转角
-def __connect_loggia_corner(LoggiaNew:bpy.types.Object,
+def __connect_loggia_corner(loggiaNew:bpy.types.Object,
                             dir):
-    bData:acaData = LoggiaNew.ACA_data
+    bData:acaData = loggiaNew.ACA_data
     
-    # 找到根目录
-    RootColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
+    # 找到combo根对象
+    comboObj = utils.getComboRoot(loggiaNew)
     LoggiaCorner = None
     # 遍历根目录下的每个建筑
-    for loggiaObj in RootColl.objects:
+    for loggiaObj in comboObj.children:
         # 跳过新建的廊间
-        if loggiaObj == LoggiaNew: continue
+        if loggiaObj == loggiaNew: continue
 
         # 仅遍历转角
         if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
@@ -581,7 +579,7 @@ def __connect_loggia_corner(LoggiaNew:bpy.types.Object,
 
         # 只取3位小数，否则无法比较
         loggiaLoc = utils.round_vector(loggiaObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
+        newLoggiaLoc = utils.round_vector(loggiaNew.location)
         # 判断新廊间与转角是否接近（面阔/2+进深/2）
         distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
         roomdis = bData.x_total/2 + bData.y_total/2
@@ -615,47 +613,46 @@ def __connect_loggia_corner(LoggiaNew:bpy.types.Object,
     )
 
     # 新廊间的更新
-    __cut_base_loggia(LoggiaNew,dir)
+    __cut_base_loggia(loggiaNew,dir)
 
     # 新廊间屋顶碰撞
     __add_loggia_intersection(
             fromLoggia = LoggiaCorner,
-            toLoggia = LoggiaNew,
+            toLoggia = loggiaNew,
             cornerLoggia = LoggiaCorner,
         )
     
     # 追加转角的相邻标识
     LoggiaCorner.ACA_data['loggia_sign'] += '/' + dir2
-    LoggiaNew.ACA_data['loggia_sign'] += '/' + dir
+    loggiaNew.ACA_data['loggia_sign'] += '/' + dir
 
     # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
     cornerData:acaData = LoggiaCorner.ACA_data
     # 新廊间ID
     childID = cornerData.combo_children.add()
-    childID.id = LoggiaNew.ACA_data.aca_id
+    childID.id = loggiaNew.ACA_data.aca_id
 
     # print("廊间与转角的闭合")
     return LoggiaCorner
 
 # 尝试连接开放的转角
-def __connect_open_corner(LoggiaNew:bpy.types.Object,
+def __connect_open_corner(loggiaNew:bpy.types.Object,
                             dir):
-    bData:acaData = LoggiaNew.ACA_data
+    bData:acaData = loggiaNew.ACA_data
     
-    # 找到根目录
-    RootColl:bpy.types.Collection = \
-        bpy.context.scene.collection.children[con.COLL_NAME_ROOT]
+    # 找到combo根对象
+    comboObj = utils.getComboRoot(loggiaNew)
     LoggiaOpenCorner = None
     # 遍历根目录下的每个建筑
-    for loggiaObj in RootColl.objects:
+    for loggiaObj in comboObj.children:
         # 跳过新建的廊间
-        if loggiaObj == LoggiaNew: continue
+        if loggiaObj == loggiaNew: continue
         # 仅遍历廊间
         if loggiaObj.ACA_data.combo_type != con.COMBO_LOGGIA:
             continue
         # 只取3位小数，否则无法比较
         loggiaLoc = utils.round_vector(loggiaObj.location)
-        newLoggiaLoc = utils.round_vector(LoggiaNew.location)
+        newLoggiaLoc = utils.round_vector(loggiaNew.location)
 
         # 判断新廊间与转角是否接近（面阔/2+进深/2）
         distance = utils.getVectorDistance(loggiaLoc,newLoggiaLoc)
@@ -663,16 +660,16 @@ def __connect_open_corner(LoggiaNew:bpy.types.Object,
         if abs(distance - roomdis) < 0.001:
             # 再进一步判断相邻廊间之间是否已经存在转角
             hasCorner = False
-            for cornerObj in RootColl.objects:
+            for cornerObj in comboObj.children:
                 if cornerObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
                     continue # 只检查转角，其他跳过
                 if (cornerObj.location.x == loggiaObj.location.x
-                    and cornerObj.location.y == LoggiaNew.location.y):
+                    and cornerObj.location.y == loggiaNew.location.y):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
                 if (cornerObj.location.y == loggiaObj.location.y
-                    and cornerObj.location.x == LoggiaNew.location.x):
+                    and cornerObj.location.x == loggiaNew.location.x):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
@@ -697,7 +694,7 @@ def __connect_open_corner(LoggiaNew:bpy.types.Object,
 
     # 做L形转角
     LoggiaCorner = __add_loggia_corner(
-        loggiaBase = LoggiaNew,
+        loggiaBase = loggiaNew,
         dir = dirNext,
     )
 
@@ -717,7 +714,7 @@ def __connect_open_corner(LoggiaNew:bpy.types.Object,
 
     # 转角屋顶裁剪 ---------------------------
     __add_loggia_intersection(
-            fromLoggia = LoggiaNew,
+            fromLoggia = loggiaNew,
             toLoggia = LoggiaOpenCorner,
             cornerLoggia = LoggiaCorner,
         )
@@ -749,7 +746,7 @@ def __connect_open_corner(LoggiaNew:bpy.types.Object,
         if dirNext == 'SE':
             signA = 'E'
             signB = 'N'
-    LoggiaNew.ACA_data['loggia_sign'] += '/' + signA
+    loggiaNew.ACA_data['loggia_sign'] += '/' + signA
     LoggiaOpenCorner.ACA_data['loggia_sign'] += '/' + signB
 
     return
