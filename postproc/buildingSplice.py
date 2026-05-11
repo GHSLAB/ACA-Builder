@@ -1193,6 +1193,8 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
         operation='DIFFERENCE',
     )
 
+    # 抱厦额外的跳过山花板，后续会另行裁剪
+    skip_colls.append(con.COLL_NAME_BOARD)
     utils.addBuildingModifer(
         buildingObj=fromBuilding,
         modifier_type='BOOLEAN',
