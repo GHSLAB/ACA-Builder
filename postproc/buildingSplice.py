@@ -34,7 +34,7 @@ def addSplice(fromBuilding:bpy.types.Object,
     
     # 如果没有传入拼接类型，且自动判断失败，则退出
     if spliceType == None:
-        utils.popMessageBox(_("无法处理的建筑合并"))
+        utils.outputMsg(_("无法处理的建筑合并"))
         return {'CANCELLED'}
     
     # 2、预处理 ------------------------------------
@@ -96,6 +96,15 @@ def addSplice(fromBuilding:bpy.types.Object,
             comboObj,
         )
     
+    if spliceType == 'T_cross_FB':
+        utils.outputMsg(_("拼接建筑：丁字抱厦/前后檐..."))
+        result = __union_T_Cross(
+            fromBuilding,
+            toBuilding,
+            comboObj,
+            dir='FB'
+        )
+
     if spliceType == 'T_cross_FB_NS':
         utils.outputMsg(_("拼接建筑：丁字抱厦/南北前后檐..."))
         result = __union_T_Cross(
@@ -288,7 +297,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             weBuilding = toBuilding
         weData:acaData = weBuilding.ACA_data
         nsData:acaData = nsBuilding.ACA_data
-        # A：东西向建筑相交于南北向建筑的前后檐
+        # A：东西向建筑相交于南北向建筑的前檐或后檐
         if (yDiff <= abs(weData.y_total-nsData.x_total)/2
             and xDiff >= weData.x_total/2):
             spliceType = 'T_cross_FB_WE'
@@ -296,13 +305,24 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             fromBuilding = weBuilding
             toBuilding = nsBuilding
             return spliceType,fromBuilding,toBuilding
-        # B: 南北向建筑相交于东西向建筑的前后檐
+        # B: 南北向建筑相交于东西向建筑的前檐或后檐
         elif (xDiff <= abs(weData.x_total-nsData.y_total)/2
             and yDiff >= nsData.x_total/2):
             spliceType = 'T_cross_FB_NS'
             # 南北向建筑为抱厦
             fromBuilding = nsBuilding
             toBuilding = weBuilding
+            return spliceType,fromBuilding,toBuilding
+        # C:南北向建筑与东西向建筑同时相交于前檐和后檐
+        else:
+            # 设置进深较小的为fromBuilding(抱厦)
+            if bData.y_total > mData.y_total:
+                temp = fromBuilding
+                fromBuilding = toBuilding
+                toBuilding = temp
+                bData:acaData = fromBuilding.ACA_data
+                mData:acaData = toBuilding.ACA_data
+            spliceType = 'T_cross_FB'
             return spliceType,fromBuilding,toBuilding
 
     # 2、抱厦直接与两山檐相交
@@ -1482,7 +1502,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         utils.applyAllModifer(fromRoof_copy)        
 
     # 主建筑瓦面
-    if dir in ('FB_NS','FB_WE'):
+    if 'FB' in dir:
         gridType = con.ACA_TYPE_TILE_GRID
     else:
         gridType = con.ACA_TYPE_TILE_GRID_LR
@@ -1524,7 +1544,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
                 # 归一化方向向量
                 dir_vec.normalize()
                 # 南北抱厦与X轴比较
-                if dir == 'FB_NS':
+                if dir in ('FB','FB_NS'):
                     # 与X轴做向量点积，正为同向，0为垂直，负为反向
                     axisX = Vector((1,0,0))
                     dir_alt = dir_vec.dot(axisX)
@@ -1551,7 +1571,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
             offset = 0.625*toBuilding.ACA_data.DK
             for v in bm.verts:
                 if v.select == True:
-                    if dir == 'FB_NS':
+                    if dir in ('FB','FB_NS'):
                         v.co.y += offset
                     else:
                         v.co.x += offset
@@ -1584,7 +1604,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         # 251221 前后檐和两山的bool对象位置相同
         # 但名称不同（fb/lr）
         # 操作不同（DIFFERENCE/INERSECT）
-        if dir in ('FB_NS','FB_WE'):
+        if 'FB' in dir:
             boolType = con.ACA_TYPE_TILE_BOOL_FB
             boolOper = 'DIFFERENCE'
         else:
@@ -1696,7 +1716,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
                 edge_center += v.co
             edge_center /= len(bm.verts)
 
-            if dir=='FB_NS':
+            if dir in ('FB','FB_NS'):
                 if edge_center.y <= extruded_verts[0].co.y:
                     trans_y = extrude_eave 
                 else:
@@ -1817,7 +1837,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
     # 保险数
     buildingH += 20*dk
 
-    if dir in ('FB_NS','FB_WE'):
+    if 'FB' in dir:
         # 宽：包裹抱厦宽度，避免裁剪外部的柱础
         boolWidth= bData.y_total + bData.pillar_diameter
         # 长：包裹主建筑檐面额枋
@@ -1848,7 +1868,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
     bm = bmesh.from_edit_mesh(boolObj.data)
     bm.faces.ensure_lookup_table()
     # 2.1、挤出两侧面：0号和2号
-    if dir in ('FB_NS','FB_WE'):
+    if 'FB' in dir:
         extrude_faces = [0,2]
     else:
         extrude_faces = [1,3]
@@ -1897,7 +1917,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
 
     # 2.3、再次挤出
     # 向外挤出，以涵盖无抱厦开间的柱网不被裁剪
-    if dir in ('FB_NS','FB_WE'):
+    if 'FB' in dir:
         extrudeWidth = (mData.x_total - bData.y_total)/2
     else:
         extrudeWidth = (mData.y_total - bData.y_total)/2
@@ -1924,7 +1944,7 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
     bm.faces.ensure_lookup_table()
     bm.edges.ensure_lookup_table()
     for v in extruded_verts2:
-        if dir in ('FB_NS','FB_WE'):
+        if 'FB' in dir:
             if v.co.x > center.x:
                 v.co.x += extrudeWidth
             else:
