@@ -68,6 +68,7 @@ def addSplice(fromBuilding:bpy.types.Object,
         utils.outputMsg(_("拼接建筑：回廊转角镜像..."))
         result = __unionDiagonal(
             fromBuilding,
+            toBuilding,
             dir,
         )
     
@@ -3115,23 +3116,19 @@ def __unionExtend(fromBuilding:bpy.types.Object,
     return {'FINISHED'}
 
 # 将一个建筑做45度对称，以形成L转角
-def __unionDiagonal(building:bpy.types.Object,
+def __unionDiagonal(fromBuilding:bpy.types.Object,
+                    toBuilding:bpy.types.Object,
                     dir, # 方向：NW,NE,SW,SE
                     ):
-    # 0、验证 -----------------
-    if not hasattr(building,'ACA_data'):
-        return {'CANCELLED'}
+    loggiaBase = fromBuilding
+    loggiaCorner = toBuilding
     
-    bData:acaData = building.ACA_data
-
-    if not bData.aca_type == con.ACA_TYPE_BUILDING:
-        return {'CANCELLED'}
-    
+    bData:acaData = loggiaBase.ACA_data
     dk = bData.DK
 
     # 1、数据准备 -----------------
-    # 判断建筑是横版还是竖版
-    zRot = building.rotation_euler.z
+    # 判断原建筑是横版还是竖版
+    zRot = loggiaBase.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
         or abs(zRot - math.radians(180)) < 0.001):
         isWE = True
@@ -3194,12 +3191,12 @@ def __unionDiagonal(building:bpy.types.Object,
         name=_("转角裁剪") + con.BOOL_SUFFIX,
         location=boolCenter,
         dimension=dim,
-        parent=building,
+        parent=loggiaCorner,
     )
     utils.hideObjFace(boolCube)
     utils.hideObj(boolCube)
     # 直接对子对象应用布尔修改器
-    allChildren = utils.getChildrenHierarchy(building)
+    allChildren = utils.getChildrenHierarchy(loggiaCorner)
     for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue
@@ -3214,14 +3211,14 @@ def __unionDiagonal(building:bpy.types.Object,
     # 添加对称轴
     diagnalObj = utils.addEmpty(
         name = _('45度镜像') + con.BOOL_SUFFIX,
-        parent = building,
+        parent = loggiaCorner,
         rotation=(0,0,math.radians(45)),
         location=(0,0,0)
     )
     utils.hideObj(diagnalObj)
 
     # 添加转角对称
-    allChildren = utils.getChildrenHierarchy(building)
+    allChildren = utils.getChildrenHierarchy(loggiaCorner)
     for obj in allChildren:
         # 跳过bool对象
         if con.BOOL_SUFFIX  in obj.name : continue

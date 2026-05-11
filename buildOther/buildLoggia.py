@@ -189,7 +189,8 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
     
     # 4、拼接裁剪
     buildingSplice.addSplice(
-        fromBuilding=loggiaCorner,
+        fromBuilding=loggiaBase,
+        toBuilding=loggiaCorner,
         spliceType='diagonal',
         dir=dir,
     )
