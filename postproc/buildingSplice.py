@@ -222,10 +222,11 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
         maxDistance = (bData.x_total + mData.x_total) / 2
         if isOnLine and distance < maxDistance:
             spliceType = 'extend'
+            return spliceType,fromBuilding,toBuilding
 
     # 方案二：勾连搭 ------------------------------
     # 两个建筑面阔相等，且为平行相交
-    elif (bData.x_total == mData.x_total 
+    if (bData.x_total == mData.x_total 
         and (fromBuilding.rotation_euler.z ==
               toBuilding.rotation_euler.z)
         ):
@@ -238,9 +239,10 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             return None,None,None
         # 确定勾连搭
         spliceType = 'goulianda'
+        return spliceType,fromBuilding,toBuilding
 
     # 方案三：平行抱厦 -----------------------------------
-    elif (bData.x_total != mData.x_total
+    if (bData.x_total != mData.x_total
         and xDiff < abs(mData.x_total-bData.x_total)/2
         and yDiff > abs(mData.y_total-bData.y_total)/2
         and angleDiff < 0.001
@@ -265,14 +267,16 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
         if bData.roof_style in (
             con.ROOF_XUANSHAN,con.ROOF_XUANSHAN_JUANPENG):
             spliceType = 'parallelXuanshan'
+            return spliceType,fromBuilding,toBuilding
         # 抱厦为歇山顶
         if bData.roof_style in (
             con.ROOF_XIESHAN,con.ROOF_XIESHAN_JUANPENG):
             spliceType = 'parallelXieshan'
+            return spliceType,fromBuilding,toBuilding
 
     # 方案四：丁字形抱厦 -------------------------------------
     # 1、抱厦旋转90度后，只与前檐相交，或只与后檐相交
-    elif (abs(angleDiff - math.radians(90)) < 0.001):
+    if (abs(angleDiff - math.radians(90)) < 0.001):
         # 260506 需要判断谁是抱厦，抱厦只相交在主建筑的前后檐
         # 不能基于传入的activeObject/fromBuilding进行认定
         # 而是区分南北向、东西向建筑，分别考虑前后檐相交的情况
@@ -291,6 +295,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             # 东西向建筑为抱厦
             fromBuilding = weBuilding
             toBuilding = nsBuilding
+            return spliceType,fromBuilding,toBuilding
         # B: 南北向建筑相交于东西向建筑的前后檐
         elif (xDiff <= abs(weData.x_total-nsData.y_total)/2
             and yDiff >= nsData.x_total/2):
@@ -298,9 +303,10 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             # 南北向建筑为抱厦
             fromBuilding = nsBuilding
             toBuilding = weBuilding
+            return spliceType,fromBuilding,toBuilding
 
     # 2、抱厦直接与两山檐相交
-    elif (angleDiff < 0.001
+    if (angleDiff < 0.001
         and yDiff < abs(mData.y_total-bData.y_total)/2
         # 主建筑应该为四坡顶
         and mData.roof_style in (con.ROOF_LUDING,
@@ -315,9 +321,10 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             bData:acaData = fromBuilding.ACA_data
             mData:acaData = toBuilding.ACA_data
         spliceType = 'T_cross_LR'
+        return spliceType,fromBuilding,toBuilding
 
     # 方案五：十字相交 ---------------------------------
-    elif (abs(angleDiff - math.radians(90)) < 0.001
+    if (abs(angleDiff - math.radians(90)) < 0.001
         and xDiff == abs(mData.x_total-bData.x_total)/2
     ):
         # 设置垂直放置的为fromBuilding(抱厦)
@@ -329,6 +336,7 @@ def __getSpliceType(fromBuilding:bpy.types.Object,
             mData:acaData = toBuilding.ACA_data
 
         spliceType = 'X_cross'
+        return spliceType,fromBuilding,toBuilding
 
     return spliceType,fromBuilding,toBuilding
 
