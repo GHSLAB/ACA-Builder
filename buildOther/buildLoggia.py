@@ -202,16 +202,10 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
 
 # 更新转角
 # 用于在转角上做丁字或十字交叉
+# 通过调用buildingSplice中的__union_T_loggia和__union_X_loggia实现
 def __update_loggia_corner(loggiaCorner:bpy.types.Object,
                   dir=''):
     bData:acaData = loggiaCorner.ACA_data
-    dk = bData.DK
-    buildingH = (bData.platform_height+bData.pillar_height)
-    if bData.use_dg:
-        buildingH += bData.dg_height
-    buildingH += bData.y_total / 2
-    buildingH += con.SPLICE_HEIGHT_EXT_DK*dk # 保险高度
-    buildingEave = 20*dk # 悬山出际
     
     # 转角链接的廊间数量
     linkCount = len(bData.combo_children)
@@ -221,185 +215,34 @@ def __update_loggia_corner(loggiaCorner:bpy.types.Object,
 
     # 做丁字交叉
     if linkCount == 2:
-        # 1、判断丁字方向tdir ------------------
+        # 判断丁字方向tdir
         # 已有的2个廊间，加上将要做的第3的廊间，推断丁字方向
         cornerLinked = bData.loggia_sign + '/' + dir
         # 丁字方向，丁头顶不出头的方向
         tdir = ''
         if 'N' not in cornerLinked:
             tdir = 'N'
-            tdim = Vector((0,1,0))
-            tloc = Vector((0,1,0))
         elif 'S' not in cornerLinked:
             tdir = 'S'
-            tdim = Vector((0,1,0))
-            tloc = Vector((0,-1,0))
         elif 'W' not in cornerLinked:
             tdir = 'W'
-            tdim = Vector((1,0,0))
-            tloc = Vector((-1,0,0))
         elif 'E' not in cornerLinked:
             tdir = 'E'
-            tdim = Vector((1,0,0))
-            tloc = Vector((1,0,0))
         
-        # 2、转角屋调整 -------------------
-        allChildren = utils.getChildrenHierarchy(loggiaCorner)
-        # 根据丁字转角的方向旋转
-        # 这里只能旋转各个层的根节点，不能旋转建筑根节点
-        # 因为修改器的bool object都绑在了建筑根节点下
-        if tdir in ('W','E'):
-            for layer in loggiaCorner.children:
-                if con.BOOL_SUFFIX in layer.name:  continue
-                layer.rotation_euler.z = math.radians(90)
-        # 调整旧的修改器
-        for cornerObj in allChildren:
-            # 跳过布尔对象
-            if con.BOOL_SUFFIX in cornerObj.name:  continue
-
-            # 2.1、禁用45度对称 -------------------------------
-            # 禁用45度镜像，以便后续如果做十字交叉时恢复
-            mod = cornerObj.modifiers.get('45-Axis')
-            mod.show_viewport = False
-            mod.show_render = False
-
-            # 2.2、调整转角Corner-Cut裁剪框尺寸 -------------------
-            # 默认出檐尺寸
-            eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
-            if bData.use_dg:
-                eaveExt += bData.dg_extend
-            eaveExt += con.SPLICE_DEPTH_EXT_DK*dk/2
-
-            # 不出檐尺寸
-            # 根据丁字头的出檐调整新大小
-            dimAdj = Vector((eaveExt,
-                            eaveExt,
-                            0)) * tdim
-            dim = Vector((bData.x_total,
-                        bData.x_total,
-                        buildingH)) + dimAdj
-            
-            # 根据丁字头的出檐调整新位置
-            locAdj = Vector((eaveExt/2,
-                            eaveExt/2,
-                            0)) * tloc
-            loc = Vector((0,
-                        0,
-                        buildingH/2)) + locAdj
-            
-            # 调整“转角裁剪.bool”的大小和位置
-            mod = cornerObj.modifiers.get(con.POSTPROC_SPLICE+'.Corner-Cut')
-            cornerBoolCube:bpy.types.Object = mod.object
-            cornerBoolCube.dimensions = dim
-            cornerBoolCube.location = loc
-
-        # 3、复制转角屋，以便拼接丁字转角 ----------------------------------
-        # 应该在转角屋禁用45度对称后复制
-        # 应该在转角屋裁剪之前复制，以免复制到转角屋的裁剪修改器
-        cornerCopy = utils.copyBuilding(loggiaCorner,
-            loggiaCorner.name + '.' + _('丁字转角'))
-        # 旋转并交叉
-        cornerCopy.rotation_euler.z += math.radians(90)
-
-        # 1.2、生成丁字裁剪T-Cut       
-        size = (bData.y_total + buildingEave) * 1.414
-        center = size * 1.414/2
-        dim = (size,size,buildingH)
-        locAdj = Vector((-center,-center,0)) * tloc
-        loc = Vector((0,0,buildingH/2)) + locAdj
-        # 添加裁剪
-        boolCube = utils.addCube(
-            name=_('丁字裁剪') + con.BOOL_SUFFIX,
-            location=loc,
-            dimension=dim,
-            parent=loggiaCorner,
-            rotation=(0,0,math.radians(45))
+        # 调用buildingSplice中的丁字交叉函数
+        buildingSplice.addSplice(
+            fromBuilding=loggiaCorner,
+            spliceType='T_loggia',
+            dir=tdir,
         )
-        utils.hideObjFace(boolCube)
-        utils.hideObj(boolCube)
-
-        # 4、转角屋裁剪T-Cut -------------------
-        allChildren = utils.getChildrenHierarchy(loggiaCorner)
-        # 逐层处理转角
-        for cornerObj in allChildren:
-            # 跳过布尔对象
-            if con.BOOL_SUFFIX in cornerObj.name:
-                continue
-            # 添加裁剪
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE + '.T-Cut',
-                object=cornerObj,
-                boolObj=boolCube,
-                operation='DIFFERENCE',
-            )
-
-        # 5、丁字拼接屋裁剪T-Cut --------------------------
-        allCopyChildren = utils.getChildrenHierarchy(cornerCopy)
-        for cornerCopyObj in allCopyChildren:
-            # 跳过布尔对象
-            if con.BOOL_SUFFIX in cornerCopyObj.name: 
-                continue
-            # 添加裁剪
-            utils.addModifierBoolean(
-                name=con.POSTPROC_SPLICE + '.T-Cut',
-                object=cornerCopyObj,
-                boolObj=boolCube,
-                operation='INTERSECT',
-            )
-        fitBoundBox(cornerCopy)
 
     # 做十字交叉
-    if linkCount ==3:
-        # 找到转角屋的所有子对象(多个分层)
-        cornerObjs = []
-        # 删除丁字复制的转角屋
-        for obj in loggiaCorner.children:
-            if con.BOOL_SUFFIX  in obj.name : 
-                if _('丁字裁剪') in obj.name:
-                    # 删除丁字裁剪
-                    utils.delObject(obj)
-                    continue
-                else:
-                    # 保留其他bool对象
-                    continue
-            if _('丁字转角') in obj.name:
-                # 删除丁字转角
-                utils.delObject(obj)
-        # 获取所有MESH子对象
-        allChildren = utils.getChildrenHierarchy(loggiaCorner)
-        for obj in allChildren:
-            if con.BOOL_SUFFIX not in obj.name:
-                cornerObjs.append(obj)
-        if cornerObjs == []:
-            raise Exception(_("无法找到转角对象"))
-        
-        # 逐层处理转角
-        for cornerObj in cornerObjs: 
-            # 删除丁字裁剪
-            mod = cornerObj.modifiers.get(
-                con.POSTPROC_SPLICE + '.T-Cut')
-            cornerObj.modifiers.remove(mod)
-
-            # 恢复旋转（不同的旋转，45度镜像的效果不同）
-            cornerObj.rotation_euler.z = 0
-
-            # 调整转角裁剪
-            dim = Vector((bData.x_total,bData.x_total,buildingH))
-            loc = Vector((0,0,buildingH/2))
-            mod = cornerObj.modifiers.get(
-                con.POSTPROC_SPLICE + '.Corner-Cut')
-            cornerBoolCube:bpy.types.Object = mod.object
-            cornerBoolCube.dimensions = dim
-            cornerBoolCube.location = loc
-
-            # 重新启用45度对称
-            mod:bpy.types.MirrorModifier = \
-                cornerObj.modifiers.get('45-Axis')
-            mod.show_viewport = True
-            mod.show_render = True
-            mod.use_axis = (True,True,False)
-            mod.use_bisect_axis = (True,True,False)
-            mod.use_bisect_flip_axis = (True,False,False)
+    if linkCount == 3:
+        # 调用buildingSplice中的十字交叉函数
+        buildingSplice.addSplice(
+            fromBuilding=loggiaCorner,
+            spliceType='X_loggia',
+        )
 
     return loggiaCorner
 
@@ -767,7 +610,7 @@ def __connect_loggia_corner(LoggiaNew:bpy.types.Object,
         if dir in ('NW','NE'): dir2 = 'N'
         if dir in ('SW','SE'): dir2 = 'S'
     LoggiaCorner = __update_loggia_corner(
-        baseLoggia = LoggiaCorner,
+        loggiaCorner = LoggiaCorner,
         dir = dir2
     )
 
@@ -854,7 +697,7 @@ def __connect_open_corner(LoggiaNew:bpy.types.Object,
 
     # 做L形转角
     LoggiaCorner = __add_loggia_corner(
-        baseLoggia = LoggiaNew,
+        loggiaBase = LoggiaNew,
         dir = dirNext,
     )
 
@@ -1137,7 +980,7 @@ def __signLoggiaCorner(loggiaCorner:bpy.types.Object,
 
     return
 
-
+# 判断廊间的延伸类型
 def __getExtendType(loggia:bpy.types.Object,
                     dir):
     # 判断廊间的延伸类型：

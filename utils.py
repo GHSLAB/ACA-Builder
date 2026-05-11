@@ -1427,6 +1427,255 @@ def addBuildingModifer(
     
     return processed_count
 
+# 批量删除建筑子对象的修改器
+def delBuildingModifer(
+        buildingObj: bpy.types.Object,
+        modifier_name: str = '',  # 修改器名称（部分匹配）
+        skip_bool_obj: bool = True,
+        skip_collections: list = [],
+        only_collections: list = [],
+        skip_obj_names: list = [],
+):
+    """
+    批量删除建筑子对象的修改器
+    
+    参数:
+        buildingObj: 建筑根对象
+        modifier_name: 修改器名称（部分匹配）
+        skip_bool_obj: 是否跳过bool对象
+        skip_collections: 要跳过的集合名称列表
+        only_collections: 仅处理的集合名称列表
+        skip_obj_names: 要跳过的对象名称列表
+    
+    返回:
+        删除的修改器数量
+    """
+    from .const import ACA_Consts as con
+    from .locale.i18n import _
+    
+    if buildingObj is None:
+        return 0
+    
+    children = getChildrenHierarchy(buildingObj)
+    deleted_count = 0
+    
+    for obj in children:
+        obj: bpy.types.Object
+        
+        if skip_bool_obj and con.BOOL_SUFFIX in obj.name:
+            continue
+        
+        if skip_obj_names:
+            should_skip = False
+            for skip_name in skip_obj_names:
+                if skip_name in obj.name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        coll_name = ''
+        if obj.users_collection:
+            coll_name = obj.users_collection[0].name
+        
+        if only_collections:
+            should_process = False
+            for only_coll in only_collections:
+                if only_coll in coll_name:
+                    should_process = True
+                    break
+            if not should_process:
+                continue
+        
+        if skip_collections:
+            should_skip = False
+            for skip_coll in skip_collections:
+                if skip_coll in coll_name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        # 删除匹配的修改器
+        mods_to_remove = []
+        for mod in obj.modifiers:
+            if modifier_name in mod.name:
+                mods_to_remove.append(mod)
+        
+        for mod in mods_to_remove:
+            obj.modifiers.remove(mod)
+            deleted_count += 1
+    
+    return deleted_count
+
+# 批量启用建筑子对象的修改器
+def enableBuildingModifer(
+        buildingObj: bpy.types.Object,
+        modifier_name: str = '',
+        skip_bool_obj: bool = True,
+        skip_collections: list = [],
+        only_collections: list = [],
+        skip_obj_names: list = [],
+        enable_viewport: bool = True,
+        enable_render: bool = True,
+):
+    """
+    批量启用建筑子对象的修改器
+    
+    参数:
+        buildingObj: 建筑根对象
+        modifier_name: 修改器名称（部分匹配）
+        skip_bool_obj: 是否跳过bool对象
+        skip_collections: 要跳过的集合名称列表
+        only_collections: 仅处理的集合名称列表
+        skip_obj_names: 要跳过的对象名称列表
+        enable_viewport: 是否在视口中启用
+        enable_render: 是否在渲染中启用
+    
+    返回:
+        处理的修改器数量
+    """
+    from .const import ACA_Consts as con
+    from .locale.i18n import _
+    
+    if buildingObj is None:
+        return 0
+    
+    children = getChildrenHierarchy(buildingObj)
+    processed_count = 0
+    
+    for obj in children:
+        obj: bpy.types.Object
+        
+        if skip_bool_obj and con.BOOL_SUFFIX in obj.name:
+            continue
+        
+        if skip_obj_names:
+            should_skip = False
+            for skip_name in skip_obj_names:
+                if skip_name in obj.name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        coll_name = ''
+        if obj.users_collection:
+            coll_name = obj.users_collection[0].name
+        
+        if only_collections:
+            should_process = False
+            for only_coll in only_collections:
+                if only_coll in coll_name:
+                    should_process = True
+                    break
+            if not should_process:
+                continue
+        
+        if skip_collections:
+            should_skip = False
+            for skip_coll in skip_collections:
+                if skip_coll in coll_name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        # 启用匹配的修改器
+        for mod in obj.modifiers:
+            if modifier_name in mod.name:
+                if enable_viewport:
+                    mod.show_viewport = True
+                if enable_render:
+                    mod.show_render = True
+                processed_count += 1
+    
+    return processed_count
+
+# 批量禁用建筑子对象的修改器
+def disableBuildingModifer(
+        buildingObj: bpy.types.Object,
+        modifier_name: str = '',
+        skip_bool_obj: bool = True,
+        skip_collections: list = [],
+        only_collections: list = [],
+        skip_obj_names: list = [],
+        disable_viewport: bool = True,
+        disable_render: bool = True,
+):
+    """
+    批量禁用建筑子对象的修改器
+    
+    参数:
+        buildingObj: 建筑根对象
+        modifier_name: 修改器名称（部分匹配）
+        skip_bool_obj: 是否跳过bool对象
+        skip_collections: 要跳过的集合名称列表
+        only_collections: 仅处理的集合名称列表
+        skip_obj_names: 要跳过的对象名称列表
+        disable_viewport: 是否在视口中禁用
+        disable_render: 是否在渲染中禁用
+    
+    返回:
+        处理的修改器数量
+    """
+    from .const import ACA_Consts as con
+    from .locale.i18n import _
+    
+    if buildingObj is None:
+        return 0
+    
+    children = getChildrenHierarchy(buildingObj)
+    processed_count = 0
+    
+    for obj in children:
+        obj: bpy.types.Object
+        
+        if skip_bool_obj and con.BOOL_SUFFIX in obj.name:
+            continue
+        
+        if skip_obj_names:
+            should_skip = False
+            for skip_name in skip_obj_names:
+                if skip_name in obj.name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        coll_name = ''
+        if obj.users_collection:
+            coll_name = obj.users_collection[0].name
+        
+        if only_collections:
+            should_process = False
+            for only_coll in only_collections:
+                if only_coll in coll_name:
+                    should_process = True
+                    break
+            if not should_process:
+                continue
+        
+        if skip_collections:
+            should_skip = False
+            for skip_coll in skip_collections:
+                if skip_coll in coll_name:
+                    should_skip = True
+                    break
+            if should_skip:
+                continue
+        
+        # 禁用匹配的修改器
+        for mod in obj.modifiers:
+            if modifier_name in mod.name:
+                if disable_viewport:
+                    mod.show_viewport = False
+                if disable_render:
+                    mod.show_render = False
+                processed_count += 1
+    
+    return processed_count
+
 # 应用所有修改器
 def applyAllModifer(object:bpy.types.Object):
     if object == None: return
