@@ -88,7 +88,7 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 3、添加延伸廊间 -----------------------
     # 一字延伸，L延伸，T延伸，X延伸都在这里建立最后一个延伸的廊间
     # 其中自动进行了瓦面的拼接
-    LoggiaNew = __add_loggia_extend(
+    loggiaNew = __add_loggia_extend(
         loggiaBase = loggiaBase,
         loggiaCorner = loggiaCorner,
         extendType = extendType,
@@ -97,7 +97,7 @@ def loggia_extend(contextObj:bpy.types.Object,
 
     # 4、转角结果的记录和标注 -------------------
     # 各种场景下都标注新回廊
-    __signLoggiaNew(loggiaBase,LoggiaNew, dir)
+    __signLoggiaNew(loggiaBase,loggiaNew, dir)
 
     # 一字延伸，L延伸，标注原廊间
     if extendType in (EXTEND_TYPE.LINE,
@@ -111,7 +111,7 @@ def loggia_extend(contextObj:bpy.types.Object,
         # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
         __signLoggiaCorner(loggiaCorner,
                             loggiaBase,
-                            LoggiaNew,
+                            loggiaNew,
                             extendType,
                             dir)
 
@@ -120,21 +120,21 @@ def loggia_extend(contextObj:bpy.types.Object,
     # 尝试闭合廊间与廊间的碰撞
     # 可能是在一字延伸时触发
     # 也可能是经过转角时触发
-    isConnected = __connect_loggia_loggia(LoggiaNew,dir)
+    isConnected = __connect_loggia_loggia(loggiaNew,dir)
 
     # 尝试闭合转角处的碰撞
     # 可能时从转角延伸到廊间，
     # 也可能时一字延伸碰撞到廊间
     if not isConnected:
         # 如果廊间已经闭合过，则不再触发转角闭合，避免修改了原来的转角
-        __connect_loggia_corner(LoggiaNew,dir)
+        __connect_loggia_corner(loggiaNew,dir)
 
     # 尝试闭合开放的转角
-    __connect_open_corner(LoggiaNew,dir)
+    __connect_open_corner(loggiaNew,dir)
     
     # 6、完成 -----------------------
     # 聚焦在新的回廊
-    utils.focusObj(LoggiaNew)
+    utils.focusObj(loggiaNew)
 
     return {'FINISHED'}
 
@@ -263,6 +263,8 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
     # 数据初始化
     mData:acaData = loggiaNew.ACA_data
     mData['aca_id'] = utils.generateID()
+    # 清除方向标识
+    mData['loggia_sign'] = ''
 
     # 清除复制后的拼接修改器
     buildingSplice.clearSpliceModifiers(loggiaNew)
@@ -670,34 +672,8 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     )
     
     # 4、标注廊间方向 -----------------------
-    if loggiaOpen.rotation_euler.z == 0:
-        if dirNext == 'NE':
-            signNew = 'N'
-            signOpen = 'W'
-        if dirNext == 'NW':
-            signNew = 'N'
-            signOpen = 'E'
-        if dirNext == 'SW':
-            signNew = 'S'
-            signOpen = 'E'
-        if dirNext == 'SE':
-            signNew = 'S'
-            signOpen = 'W'
-    else:
-        if dirNext == 'NE':
-            signNew = 'E'
-            signOpen = 'S'
-        if dirNext == 'NW':
-            signNew = 'W'
-            signOpen = 'S'
-        if dirNext == 'SW':
-            signNew = 'W'
-            signOpen = 'N'
-        if dirNext == 'SE':
-            signNew = 'E'
-            signOpen = 'N'
-    loggiaNew.ACA_data['loggia_sign'] += '/' + signNew
-    loggiaOpen.ACA_data['loggia_sign'] += '/' + signOpen
+    __signLoggiaNew(loggiaNew,loggiaOpen,dirNext)
+    __signLoggiaBase(loggiaNew, dirNext)
 
     # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
     __signLoggiaCorner(loggiaCornerNext,
@@ -879,16 +855,16 @@ def __signLoggiaNew(loggiaBase:bpy.types.Object,
         if isWE:
             # 新廊间取转角后的反方向
             if dir in ('NE','NW'):
-                mData.loggia_sign = '/S'
+                mData.loggia_sign += '/S'
             if dir in ('SE','SW'):
-                mData.loggia_sign = '/N'
+                mData.loggia_sign += '/N'
         # 竖版廊间
         else:
             # 新廊间取转角后的反方向
             if dir in ('NE','SE'):
-                mData.loggia_sign = '/W'
+                mData.loggia_sign += '/W'
             if dir in ('SW','NW'):
-                mData.loggia_sign = '/E'
+                mData.loggia_sign += '/E'
 
     return
 
