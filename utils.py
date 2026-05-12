@@ -4947,5 +4947,6 @@ def copyBuilding(building:bpy.types.Object,
 
     # 找到新建筑，默认集合第一个就是新建筑
     buildingNew:bpy.types.Object = buildingNewColl.objects[0]
+    buildingNew.name = newName
 
     return buildingNew

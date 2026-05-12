@@ -3256,16 +3256,17 @@ def __union_X_loggia(loggiaCorner:bpy.types.Object,):
     buildingH += bData.y_total / 2
     buildingH += con.SPLICE_HEIGHT_EXT_DK*dk
     
-    # 1、删除丁字复制的转角屋和丁字裁剪 -------------------
-    for obj in loggiaCorner.children:
-        if con.BOOL_SUFFIX in obj.name: 
-            if _('丁字裁剪') in obj.name:
-                utils.delObject(obj)
-                continue
-            else:
-                continue
-        if _('丁字转角') in obj.name:
-            utils.delObject(obj)
+    # 1、删除丁字转角屋 -------------------
+    comboObj = utils.getComboRoot(loggiaCorner)
+    loggiaT_name = loggiaCorner.name + '.' + _('丁字转角')
+    loggiaT = None
+    for child in comboObj.children:
+        if child.name == loggiaT_name:
+            loggiaT = child
+            break
+    if loggiaT is not None:
+        from .. import build
+        build.delBuilding(loggiaT,withCombo=False)
     
     # 2、删除丁字裁剪修改器 -------------------
     utils.delBuildingModifer(
