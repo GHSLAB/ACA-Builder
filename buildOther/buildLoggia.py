@@ -65,9 +65,6 @@ def loggia_extend(contextObj:bpy.types.Object,
         loggiaBase_id = cornerData.combo_children[0].id
         loggiaBase = utils.getObjByID(loggiaBase_id)
 
-    # 控制螭吻显示
-    __setLoggiaChiwen(loggiaBase,dir)
-
     # 2、添加L转角，或更新T转角/X转角 ---------------------------
     # L形转角
     if extendType == EXTEND_TYPE.CORNER: 
@@ -117,17 +114,18 @@ def loggia_extend(contextObj:bpy.types.Object,
 
     # 5、转角闭合判断 ----------------------------- 
     # 收集需要更新边框的对象
-    boundObjs = set()
-    boundObjs.add(loggiaNew)
+    modifiedObjs = set()
+    modifiedObjs.add(loggiaBase)
+    modifiedObjs.add(loggiaNew)
     if loggiaCorner is not None:
-        boundObjs.add(loggiaCorner)
+        modifiedObjs.add(loggiaCorner)
     
     # 尝试闭合廊间与廊间的碰撞
     # 可能是在一字延伸时触发
     # 也可能是经过转角时触发
     connectedObjs = __connect_loggia_loggia(loggiaNew,dir)
     if connectedObjs:
-        boundObjs.update(connectedObjs)
+        modifiedObjs.update(connectedObjs)
 
     # 尝试闭合转角处的碰撞
     # 可能时从转角延伸到廊间，
@@ -136,17 +134,19 @@ def loggia_extend(contextObj:bpy.types.Object,
         # 如果廊间已经闭合过，则不再触发转角闭合，避免修改了原来的转角
         connectedObjs = __connect_loggia_corner(loggiaNew,dir)
         if connectedObjs:
-            boundObjs.update(connectedObjs)
+            modifiedObjs.update(connectedObjs)
 
     # 尝试闭合开放的转角
     connectedObjs = __connect_open_corner(loggiaNew,dir)
     if connectedObjs:
-        boundObjs.update(connectedObjs)
+        modifiedObjs.update(connectedObjs)
     
     # 6、完成 -----------------------
-    # 统一更新所有被修改对象的边框
-    for obj in boundObjs:
+    for obj in modifiedObjs:
+        # 统一更新所有被修改对象的边框
         fitBoundBox(obj)
+        # 统一横行螭吻显示(如果有的化)
+        __setLoggiaChiwen(obj,dir)
     
     # 聚焦在新的回廊
     utils.focusObj(loggiaNew)
@@ -280,9 +280,6 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
 
     # 清除复制后的拼接修改器
     buildingSplice.clearSpliceModifiers(loggiaNew)
-
-    # 控制螭吻显示
-    __setLoggiaChiwen(loggiaNew,dir)
 
     # 2、控制位移 --------------------------------
     # 如果为分支，先将参考廊间对齐转角
@@ -466,10 +463,6 @@ def __connect_loggia_loggia(loggiaNew:bpy.types.Object,dir):
     new_sign =  loggiaNew.ACA_data.loggia_sign
     loggiaNew.ACA_data['loggia_sign'] += connected_sign
     loggiaConnect.ACA_data['loggia_sign'] += new_sign
-
-    # 重新处理螭吻的显示
-    __setLoggiaChiwen(loggiaNew,dir)
-    __setLoggiaChiwen(loggiaConnect,dir)
 
     # print("廊间与廊间的闭合")
     return [loggiaNew, loggiaConnect]
@@ -687,8 +680,8 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     return [loggiaNew, loggiaOpen, loggiaCornerNext]
 
 # 设置回廊的螭吻显示状态
-def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
-    building,bData,oData = utils.getRoot(Loggia)
+def __setLoggiaChiwen(loggiaObj:bpy.types.Object,dir:str):
+    loggia,bData,oData = utils.getRoot(loggiaObj)
 
     # 如果不是庑殿、歇山、硬山、悬山，则不涉及螭吻的设置
     if bData.roof_style not in (con.ROOF_WUDIAN,
@@ -698,13 +691,13 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         return
 
     # 根据回廊可扩展性，决定螭吻的显示
-    zRot = Loggia.rotation_euler.z
+    zRot = loggia.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
         or abs(zRot - math.radians(180)) < 0.001):
         isWE = True
     else:
         isWE = False
-    extSign = Loggia.ACA_data.loggia_sign
+    extSign = bData.loggia_sign
     chiwenPos = ''
     # 初始未延伸的回廊
     if extSign == '':
@@ -713,6 +706,9 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         # 初始右端
         elif dir=='W':
             chiwenPos = 'R'
+    # 转角不做螭吻
+    elif bData.combo_type == con.COMBO_LOGGIA_CORNER:
+        chiwenPos = ''
     # 已延伸的回廊
     else:
         # 东西方向
@@ -740,7 +736,7 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
     
     # 获取螭吻
     chiwenObj = utils.getAcaChild(
-        Loggia,con.ACA_TYPE_CHIWEN
+        loggia,con.ACA_TYPE_CHIWEN
     )
     if chiwenObj is None:
         # 未找到螭吻，退出
@@ -755,7 +751,7 @@ def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
         from ..data import ACA_data_template as tmpData
         aData:tmpData = bpy.context.scene.ACA_temp
         tileRootObj = utils.getAcaChild(
-            Loggia,con.ACA_TYPE_TILE_ROOT
+            loggia,con.ACA_TYPE_TILE_ROOT
         )
         chiwenNewObj = utils.copyObject(
             sourceObj=aData.chiwen_source,
