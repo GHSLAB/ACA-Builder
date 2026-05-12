@@ -116,23 +116,38 @@ def loggia_extend(contextObj:bpy.types.Object,
                             dir)
 
     # 5、转角闭合判断 ----------------------------- 
-    isConnected = False
+    # 收集需要更新边框的对象
+    boundObjs = set()
+    boundObjs.add(loggiaNew)
+    if loggiaCorner is not None:
+        boundObjs.add(loggiaCorner)
+    
     # 尝试闭合廊间与廊间的碰撞
     # 可能是在一字延伸时触发
     # 也可能是经过转角时触发
-    isConnected = __connect_loggia_loggia(loggiaNew,dir)
+    connectedObjs = __connect_loggia_loggia(loggiaNew,dir)
+    if connectedObjs:
+        boundObjs.update(connectedObjs)
 
     # 尝试闭合转角处的碰撞
     # 可能时从转角延伸到廊间，
     # 也可能时一字延伸碰撞到廊间
-    if not isConnected:
+    if not connectedObjs:
         # 如果廊间已经闭合过，则不再触发转角闭合，避免修改了原来的转角
-        __connect_loggia_corner(loggiaNew,dir)
+        connectedObjs = __connect_loggia_corner(loggiaNew,dir)
+        if connectedObjs:
+            boundObjs.update(connectedObjs)
 
     # 尝试闭合开放的转角
-    __connect_open_corner(loggiaNew,dir)
+    connectedObjs = __connect_open_corner(loggiaNew,dir)
+    if connectedObjs:
+        boundObjs.update(connectedObjs)
     
     # 6、完成 -----------------------
+    # 统一更新所有被修改对象的边框
+    for obj in boundObjs:
+        fitBoundBox(obj)
+    
     # 聚焦在新的回廊
     utils.focusObj(loggiaNew)
 
@@ -197,9 +212,6 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
         spliceType='diagonal',
         dir=dir,
     )
-
-    # 5、更新边框
-    fitBoundBox(loggiaCorner)
 
     return loggiaCorner
 
@@ -377,9 +389,6 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
                 spliceType='corner'
             )
 
-    # 5、适配新的回廊边框
-    fitBoundBox(loggiaNew)
-
     return loggiaNew
 
 # 转角闭合判断，做转角时连接廊间和廊间
@@ -394,7 +403,7 @@ def __connect_loggia_loggia(loggiaNew:bpy.types.Object,dir):
         dir: 延伸方向
     
     返回:
-        bool: 是否成功连接
+        list: 被修改的廊间对象列表，或None
     """
     bData:acaData = loggiaNew.ACA_data
 
@@ -462,12 +471,8 @@ def __connect_loggia_loggia(loggiaNew:bpy.types.Object,dir):
     __setLoggiaChiwen(loggiaNew,dir)
     __setLoggiaChiwen(loggiaConnect,dir)
 
-    # 更新边框
-    fitBoundBox(loggiaNew)
-    fitBoundBox(loggiaConnect)
-
     # print("廊间与廊间的闭合")
-    return True
+    return [loggiaNew, loggiaConnect]
 
 # 延伸时，尝试连接廊间和转角
 def __connect_loggia_corner(loggiaNew:bpy.types.Object,
@@ -482,7 +487,7 @@ def __connect_loggia_corner(loggiaNew:bpy.types.Object,
         dir: 延伸方向
     
     返回:
-        Object: 转角廊间对象，或None
+        list: 被修改的廊间对象列表，或None
     """
     bData:acaData = loggiaNew.ACA_data
     
@@ -567,12 +572,8 @@ def __connect_loggia_corner(loggiaNew:bpy.types.Object,
     childID = cornerData.combo_children.add()
     childID.id = loggiaNew.ACA_data.aca_id
 
-    # 更新边框
-    fitBoundBox(loggiaNew)
-    fitBoundBox(loggiaCorner)
-
     # print("廊间与分支的闭合")
-    return loggiaCorner
+    return [loggiaNew, loggiaCorner]
 
 # 尝试连接开放的转角
 def __connect_open_corner(loggiaNew:bpy.types.Object,
@@ -586,6 +587,9 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     参数:
         loggiaNew: 新建的廊间对象
         dir: 延伸方向
+    
+    返回:
+        list: 被修改的廊间对象列表，或None
     """
     bData:acaData = loggiaNew.ACA_data
     
@@ -679,12 +683,8 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
                         EXTEND_TYPE.CORNER, # 默认为L转角，在非常复杂的情况下，也可能是T，X
                         dirNext)
 
-    # 适配新的回廊边框
-    fitBoundBox(loggiaNew)
-    fitBoundBox(loggiaOpen)
-
     # print("廊间到转角的闭合")
-    return
+    return [loggiaNew, loggiaOpen, loggiaCornerNext]
 
 # 设置回廊的螭吻显示状态
 def __setLoggiaChiwen(Loggia:bpy.types.Object,dir:str):
