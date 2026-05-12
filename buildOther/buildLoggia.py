@@ -45,6 +45,9 @@ def loggia_extend(contextObj:bpy.types.Object,
     
     # 判断延伸类型：I,L,T,X
     extendType = __getExtendType(loggia,dir)
+    if extendType is None:
+        utils.popMessageBox(_("无法判断的延伸类型(I/L/T/X)"))
+        return {'CANCELLED'}
 
     # 区分原廊间和转角廊间
     loggiaBase = None
@@ -669,39 +672,37 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
         if dirNext == 'NE':
             signNew = 'N'
             signOpen = 'W'
-            signCorner = 'E'
         if dirNext == 'NW':
             signNew = 'N'
             signOpen = 'E'
-            signCorner = 'W'
         if dirNext == 'SW':
             signNew = 'S'
             signOpen = 'E'
-            signCorner = 'W'
         if dirNext == 'SE':
             signNew = 'S'
             signOpen = 'W'
-            signCorner = 'E'
     else:
         if dirNext == 'NE':
             signNew = 'E'
             signOpen = 'S'
-            signCorner = 'N'
         if dirNext == 'NW':
             signNew = 'W'
             signOpen = 'S'
-            signCorner = 'N'
         if dirNext == 'SW':
             signNew = 'W'
             signOpen = 'N'
-            signCorner = 'S'
         if dirNext == 'SE':
             signNew = 'E'
             signOpen = 'N'
-            signCorner = 'S'
     loggiaNew.ACA_data['loggia_sign'] += '/' + signNew
     loggiaOpen.ACA_data['loggia_sign'] += '/' + signOpen
-    loggiaCornerNext.ACA_data['loggia_sign'] += '/' + signCorner
+
+    # 标识转角与廊间的关联，以便在做T形或X形交叉时找回参考廊间
+    __signLoggiaCorner(loggiaCornerNext,
+                        loggiaNew,
+                        loggiaOpen,
+                        EXTEND_TYPE.CORNER, # 默认为L转角，在非常复杂的情况下，也可能是T，X
+                        dirNext)
 
     # 适配新的回廊边框
     fitBoundBox(loggiaNew)
@@ -958,7 +959,7 @@ def __getExtendType(loggia:bpy.types.Object,
         elif dir in ('NW','NE','SW','SE'):
             extendType = EXTEND_TYPE.CORNER
 
-    # 基于转角廊间，判断是分支还是十字
+    # 基于转角廊间，判断是T分支还是X十字
     else:
         # 转角链接的廊间数量
         linkCount = len(bData.combo_children)
