@@ -3020,6 +3020,7 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     loggiaCorner = toBuilding
     
     bData:acaData = loggiaBase.ACA_data
+    cornerData:acaData = loggiaCorner.ACA_data
     dk = bData.DK
 
     # 1、数据准备 -----------------
@@ -3079,8 +3080,8 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
 
     # 2、转角裁剪 --------------------------------------
     # 260409 务必在做45度镜像前做裁剪，以免产生水密问题
-    dim = (bData.x_total + eaveExt,
-            bData.y_total + eaveExt,
+    dim = (cornerData.x_total + eaveExt,
+            cornerData.y_total + eaveExt,
             buildingH
     )
     boolCube = utils.addCube(
