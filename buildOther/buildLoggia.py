@@ -587,9 +587,9 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     """
     bData:acaData = loggiaNew.ACA_data
     
-    # 遍历查找对角相邻的开放廊间
+    # 1、遍历查找对角相邻的开放廊间loggiaOpen -----------------------
     comboObj = utils.getComboRoot(loggiaNew)
-    LoggiaOpenCorner = None
+    loggiaOpen = None
     for loggiaObj in comboObj.children:
         # 跳过新建的廊间
         if loggiaObj == loggiaNew: continue
@@ -624,14 +624,15 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
             
             # 如果未找到相连的转角，记录需闭合廊间
             if not hasCorner:
-                LoggiaOpenCorner = loggiaObj
+                loggiaOpen = loggiaObj
                 break # 命中退出循环
 
     # 未找到对角相邻的开放廊间，退出
-    if LoggiaOpenCorner is None: return
+    if loggiaOpen is None: return
     # print("找到待闭合转角，廊间名称为：" + LoggiaOpenCorner.name)
 
-    # 计算转角方向
+    # 2、做新的转角回廊，连接开放回廊 -----------------------
+    # 计算新转角的方向
     dirNext = None
     if loggiaLoc.x > newLoggiaLoc.x and loggiaLoc.y > newLoggiaLoc.y:
         dirNext = 'NE'
@@ -642,69 +643,70 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     if loggiaLoc.x < newLoggiaLoc.x and loggiaLoc.y > newLoggiaLoc.y:
         dirNext = 'NW'
 
-    # 调用buildingSplice创建L形转角
-    LoggiaCorner = __add_loggia_corner(
+    # 调用buildingSplice创建L形转角loggiaCornerNext
+    loggiaCornerNext = __add_loggia_corner(
         loggiaBase = loggiaNew,
         dir = dirNext,
     )
 
-    # 闭合廊间的裁剪 ------------------------
-    # 横版
-    # 计算闭合廊间的裁剪方向
-    if LoggiaOpenCorner.rotation_euler.z == 0:
-        if dirNext in ('NE','SE'):
-            dirCut = 'W'
-        if dirNext in ('NW','SW'):
-            dirCut = 'E'
-    else:
-        if dirNext in ('NE','NW'):
-            dirCut = 'S'
-        if dirNext in ('SW','SE'):
-            dirCut = 'N'
-
-    # 调用buildingSplice进行延伸拼接（裁剪闭合廊间）
+    # 3、回廊裁剪 ------------------------
+    # 新回廊与开放回廊的悬山出檐裁剪
     buildingSplice.addSplice(
-        fromBuilding=LoggiaOpenCorner,
-        toBuilding=LoggiaCorner,
+        fromBuilding=loggiaNew,
+        toBuilding=loggiaOpen,
         spliceType='extend',
     )
 
-    # 调用buildingSplice进行瓦面拼接
+    # 新回廊与开放回廊的45度交叉裁剪
     buildingSplice.addSplice(
         fromBuilding=loggiaNew,
-        toBuilding=LoggiaOpenCorner,
+        toBuilding=loggiaOpen,
         spliceType='corner',
     )
     
-    # 相邻廊间的标注
-    if LoggiaOpenCorner.rotation_euler.z == 0:
+    # 4、标注廊间方向 -----------------------
+    if loggiaOpen.rotation_euler.z == 0:
         if dirNext == 'NE':
-            signA = 'N'
-            signB = 'W'
+            signNew = 'N'
+            signOpen = 'W'
+            signCorner = 'E'
         if dirNext == 'NW':
-            signA = 'N'
-            signB = 'E'
+            signNew = 'N'
+            signOpen = 'E'
+            signCorner = 'W'
         if dirNext == 'SW':
-            signA = 'S'
-            signB = 'E'
+            signNew = 'S'
+            signOpen = 'E'
+            signCorner = 'W'
         if dirNext == 'SE':
-            signA = 'S'
-            signB = 'W'
+            signNew = 'S'
+            signOpen = 'W'
+            signCorner = 'E'
     else:
         if dirNext == 'NE':
-            signA = 'E'
-            signB = 'S'
+            signNew = 'E'
+            signOpen = 'S'
+            signCorner = 'N'
         if dirNext == 'NW':
-            signA = 'W'
-            signB = 'S'
+            signNew = 'W'
+            signOpen = 'S'
+            signCorner = 'N'
         if dirNext == 'SW':
-            signA = 'W'
-            signB = 'N'
+            signNew = 'W'
+            signOpen = 'N'
+            signCorner = 'S'
         if dirNext == 'SE':
-            signA = 'E'
-            signB = 'N'
-    loggiaNew.ACA_data['loggia_sign'] += '/' + signA
-    LoggiaOpenCorner.ACA_data['loggia_sign'] += '/' + signB
+            signNew = 'E'
+            signOpen = 'N'
+            signCorner = 'S'
+    loggiaNew.ACA_data['loggia_sign'] += '/' + signNew
+    loggiaOpen.ACA_data['loggia_sign'] += '/' + signOpen
+    loggiaCornerNext.ACA_data['loggia_sign'] += '/' + signCorner
+
+    # 适配新的回廊边框
+    fitBoundBox(loggiaNew)
+    fitBoundBox(loggiaOpen)
+
     print("廊间到转角的闭合")
     return
 
