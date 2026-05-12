@@ -614,13 +614,15 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
             for cornerObj in comboObj.children:
                 if cornerObj.ACA_data.combo_type != con.COMBO_LOGGIA_CORNER:
                     continue # 只检查转角，其他跳过
-                if (cornerObj.location.x == loggiaObj.location.x
-                    and cornerObj.location.y == loggiaNew.location.y):
+                if (abs(cornerObj.location.x - loggiaObj.location.x) < 0.001
+                    and abs(cornerObj.location.y - loggiaNew.location.y) < 0.001
+                    ):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
-                if (cornerObj.location.y == loggiaObj.location.y
-                    and cornerObj.location.x == loggiaNew.location.x):
+                if (abs(cornerObj.location.y - loggiaObj.location.y) < 0.001
+                    and abs(cornerObj.location.x - loggiaNew.location.x) < 0.001
+                    ):
                     # 一侧有转角，跳过
                     hasCorner = True
                     break
