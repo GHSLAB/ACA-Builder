@@ -958,7 +958,6 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
         only_collections=[con.COLL_NAME_PILLAR],
         boolObj=boolObj,
         operation='DIFFERENCE',
-        smooth_pillar=True,
     )
     
     # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
@@ -973,7 +972,6 @@ def __unionParallelXuanshan(fromBuilding:bpy.types.Object,
         only_collections=only_colls_pillar_wall,
         boolObj=boolObj,
         operation='INTERSECT',
-        smooth_pillar=True,
     )
     
     # 三、裁剪台基 --------------------------------
@@ -1282,7 +1280,6 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
         only_collections=[con.COLL_NAME_PILLAR],
         boolObj=boolObj,
         operation='DIFFERENCE',
-        smooth_pillar=True,
     )
 
     # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
@@ -1297,7 +1294,6 @@ def __unionParallelXieshan(fromBuilding:bpy.types.Object,
         only_collections=only_colls_pillar_wall,
         boolObj=boolObj,
         operation='INTERSECT',
-        smooth_pillar=True,
     )
     
     # 三、裁剪台基 --------------------------------
@@ -1988,7 +1984,6 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         only_collections=[con.COLL_NAME_PILLAR],
         boolObj=boolObj,
         operation='INTERSECT',
-        smooth_pillar=True,
     )
 
     # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
@@ -2003,7 +1998,6 @@ def __union_T_Cross(fromBuilding:bpy.types.Object,
         only_collections=only_colls_pillar_wall,
         boolObj=boolObj,
         operation='DIFFERENCE',
-        smooth_pillar=True,
     )
 
     # 回收临时屋面
@@ -2478,7 +2472,6 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
         only_collections=[con.COLL_NAME_PILLAR],
         boolObj=boolObj,
         operation='INTERSECT',
-        smooth_pillar=True,
     )
 
     # 仅裁剪柱网和装修（抱厦的装修也按这个范围裁剪，包括雀替等）
@@ -2493,7 +2486,6 @@ def __union_X_Cross(fromBuilding:bpy.types.Object,
         only_collections=only_colls_pillar_wall,
         boolObj=boolObj,
         operation='DIFFERENCE',
-        smooth_pillar=True,
     )
 
     # 回收临时屋面

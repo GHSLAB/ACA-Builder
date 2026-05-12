@@ -1293,6 +1293,10 @@ def addModifierBoolean(
     modBool.solver = solver
     modBool.operation = operation
     modBool.material_mode = 'TRANSFER'
+
+    # 对柱子做平滑处理（裁剪后柱体normal异常）
+    if _('柱子') in object.name:
+        shaderSmooth(object)
     return
 
 # 批量为建筑子对象添加修改器
@@ -1305,7 +1309,6 @@ def addBuildingModifer(
         skip_collections: list = [],  # 要跳过的集合名称列表
         only_collections: list = [],  # 仅处理的集合名称列表（优先级高于skip）
         skip_obj_names: list = [],  # 要跳过的对象名称列表（部分匹配）
-        smooth_pillar: bool = False,  # 是否对柱子做平滑处理
         **kwargs  # 传递给具体修改器函数的参数
 ):
     """
@@ -1319,7 +1322,6 @@ def addBuildingModifer(
         skip_collections: 要跳过的集合名称列表（部分匹配）
         only_collections: 仅处理的集合名称列表（部分匹配，优先级高于skip）
         skip_obj_names: 要跳过的对象名称列表（部分匹配）
-        smooth_pillar: 是否对柱子做平滑处理（裁剪后柱体normal异常）
         **kwargs: 传递给具体修改器函数的参数
             - 对于BOOLEAN: boolObj, operation, solver
             - 对于MIRROR: mirrorObj, use_axis, use_bisect, use_flip, use_merge
@@ -1420,10 +1422,6 @@ def addBuildingModifer(
                 name=modifier_name if modifier_name else 'Mirror'
             )
             processed_count += 1
-        
-        # 对柱子做平滑处理（裁剪后柱体normal异常）
-        if smooth_pillar and _('柱子') in obj.name:
-            shaderSmooth(obj)
     
     return processed_count
 
