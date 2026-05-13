@@ -174,9 +174,11 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
     # 重新设置转角柱网
     cornerData:acaData = loggiaCorner.ACA_data
     cornerData['combo_type'] = con.COMBO_LOGGIA_CORNER
-    cornerData['x_rooms'] = 1
+    cornerData['x_rooms'] = cornerData.y_rooms
     cornerData['x_1'] = cornerData.y_1
-    cornerData['y_rooms'] = 1
+    cornerData['x_2'] = cornerData.y_2
+    cornerData['x_3'] = cornerData.y_3
+    cornerData['x_4'] = cornerData.y_3
 
     # 2、控制位移 -----------------------------
     # 原始廊间是横版，还是竖版？
