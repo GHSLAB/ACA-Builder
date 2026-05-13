@@ -204,6 +204,10 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
             offset_v = Vector((0,-offset_corner,0))
     loggiaCorner.location = loggiaBase.location + offset_v 
 
+    # 2.5、控制旋转 -----------------------------
+    # 转角保持与原廊间相同的旋转角度
+    loggiaCorner.rotation_euler.z = loggiaBase.rotation_euler.z
+
     # 3、生成转角
     buildFloor.buildFloor(loggiaCorner)
     
@@ -324,13 +328,38 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
     # 3.1、L转角基于原廊间角度旋转
     if extendType == EXTEND_TYPE.CORNER:
         zRot = loggiaBase.rotation_euler.z
+        # 将原廊间角度标准化到0-360度范围
+        baseDeg = math.degrees(zRot) % 360
+        # 四舍五入到最接近的90度倍数
+        baseDeg = round(baseDeg / 90) * 90
+        
         # 原廊间横版，转角后为竖版
         if (abs(zRot - math.radians(0)) < 0.001
             or abs(zRot - math.radians(180)) < 0.001):
-            loggiaNew.rotation_euler.z = math.radians(90)
-        # 原廊间竖版，转角后为横板
+            isWE = True
         else:
-            loggiaNew.rotation_euler.z = 0
+            isWE = False
+        
+        # 根据转角方向和原廊间朝向，判断旋转方向
+        # 注意：顺时针布局时，回廊应该逆时针旋转，以保持始终建筑向心
+        # 横版廊间：NE顺时针(+90度)，SE逆时针(-90度)，NW顺时针(+90度)，SW逆时针(-90度)
+        # 竖版廊间：NW/NE顺时针旋转(+90度)，SW/SE逆时针旋转(-90度)
+        if isWE:
+            if dir == 'NE':
+                newDeg = (baseDeg + 90) % 360
+            elif dir == 'SE':
+                newDeg = (baseDeg - 90) % 360
+            elif dir == 'NW':
+                newDeg = (baseDeg + 90) % 360
+            else:  # SW
+                newDeg = (baseDeg - 90) % 360
+        else:
+            if dir in ('NW', 'NE'):
+                newDeg = (baseDeg + 90) % 360
+            else:  # SW, SE
+                newDeg = (baseDeg - 90) % 360
+        
+        loggiaNew.rotation_euler.z = math.radians(newDeg)
     
     # 3.2、T转角/X转角，按延伸方向
     if extendType in (EXTEND_TYPE.BRANCH,
