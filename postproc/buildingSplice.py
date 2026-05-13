@@ -17,7 +17,8 @@ from .. import utils
 def addSplice(fromBuilding:bpy.types.Object,
                 toBuilding:bpy.types.Object = None,
                 spliceType=None,
-                dir='',):
+                dir='',
+                effectiveIndex:int = None):
     # 如果拼接为单个建筑的处理，不需要toBuilding
     if toBuilding is None:
         toBuilding = fromBuilding
@@ -68,10 +69,13 @@ def addSplice(fromBuilding:bpy.types.Object,
 
     if spliceType == 'diagonal':
         utils.outputMsg(_("拼接建筑：回廊转角镜像..."))
+        if effectiveIndex is None:
+            raise ValueError("effectiveIndex is required for 'diagonal' spliceType")
         result = __unionDiagonal(
             fromBuilding,
             toBuilding,
             dir,
+            effectiveIndex,
         )
     
     if spliceType == 'goulianda':
@@ -145,9 +149,12 @@ def addSplice(fromBuilding:bpy.types.Object,
     # 回廊丁字交叉
     if spliceType == 'T_loggia':
         utils.outputMsg(_("拼接建筑：回廊丁字交叉..."))
+        if effectiveIndex is None:
+            raise ValueError("effectiveIndex is required for 'T_loggia' spliceType")
         result = __union_T_loggia(
             loggiaCorner=fromBuilding,
             tdir=dir,
+            effectiveIndex=effectiveIndex,
         )
     
     # 回廊十字交叉
@@ -2971,6 +2978,7 @@ def __unionExtend(fromBuilding:bpy.types.Object,
 def __unionDiagonal(fromBuilding:bpy.types.Object,
                     toBuilding:bpy.types.Object,
                     dir, # 方向：NW,NE,SW,SE
+                    effectiveIndex:int,
                     ):
     loggiaBase = fromBuilding
     loggiaCorner = toBuilding
@@ -2980,23 +2988,6 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     dk = bData.DK
 
     # 1、数据准备 -----------------
-    # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
-    zRot = loggiaBase.rotation_euler.z
-    baseDeg = math.degrees(zRot) % 360
-    rotIndex = round(baseDeg / 90) % 4
-    
-    # 方向索引：NE=0, SE=1, SW=2, NW=3
-    dirIndex = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[dir]
-    
-    # 有效索引 = (方向索引 + 旋转索引) % 4
-    # effectiveIndex表示"相对于建筑自身的有效方向"，用于确定镜像参数
-    # 原理：建筑旋转后，世界坐标的延伸方向相对于建筑自身会发生变化
-    # 例如：建筑旋转90°后向NW延伸，相当于建筑自身的NE方向
-    #       因为建筑顺时针转90°，原本的NW方向现在在建筑的左前方(NE位置)
-    # 验证：
-    #   - 旋转90°向NW：rotIndex=1, dirIndex=3, effectiveIndex=0(NE) → axis=X, flip=X
-    #   - 旋转270°向SW：rotIndex=3, dirIndex=2, effectiveIndex=1(SE) → axis=Y, flip=-
-    effectiveIndex = (dirIndex + rotIndex) % 4
     
     # 计算裁剪中心boolCenter
     eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
@@ -3086,13 +3077,15 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
 # 回廊丁字交叉拼接
 # 用于在转角上做丁字交叉，生成丁字转角屋
 def __union_T_loggia(loggiaCorner:bpy.types.Object,
-                     tdir:str,):
+                     tdir:str,
+                     effectiveIndex:int):
     """
     回廊丁字交叉拼接
     
     参数:
         loggiaCorner: 转角回廊对象
         tdir: 丁字方向（丁头顶不出头的方向）N/S/W/E
+        effectiveIndex: 有效方向索引
     """
     bData:acaData = loggiaCorner.ACA_data
     dk = bData.DK
@@ -3102,19 +3095,6 @@ def __union_T_loggia(loggiaCorner:bpy.types.Object,
     buildingH += bData.y_total / 2
     buildingH += con.SPLICE_HEIGHT_EXT_DK*dk
     buildingEave = 20*dk
-    
-    # 根据丁字方向确定方向向量和位置偏移
-    # 需要考虑loggiaCorner旋转的影响
-    # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
-    zRot = loggiaCorner.rotation_euler.z
-    baseDeg = math.degrees(zRot) % 360
-    rotIndex = round(baseDeg / 90) % 4
-    
-    # 方向索引：N=0, E=1, S=2, W=3
-    dirIndex = {'N': 0, 'E': 1, 'S': 2, 'W': 3}[tdir]
-    
-    # 有效方向索引 = (方向索引 + 旋转索引) % 4
-    effectiveIndex = (dirIndex + rotIndex) % 4
     
     # 根据有效方向索引确定tdim和tloc
     tdim = Vector((0,0,0))

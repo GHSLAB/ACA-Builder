@@ -22,6 +22,39 @@ class EXTEND_TYPE:
     BRANCH = 'T'    # 分支延伸
     CROSS = 'X'     # 十字延伸
 
+# 计算有效方向索引
+def __getEffectiveIndex(buildingObj:bpy.types.Object,
+                        dir:str,
+                        dirType:str = 'corner'):
+    """
+    计算有效方向索引，考虑建筑旋转的影响
+    
+    参数:
+        buildingObj: 建筑对象
+        dir: 方向（corner: NE/SE/SW/NW, linear: N/E/S/W）
+        dirType: 方向类型 ('corner' 或 'linear')
+    
+    返回:
+        int: 有效方向索引 (0-3)
+             corner: NE=0, SE=1, SW=2, NW=3
+             linear: N=0, E=1, S=2, W=3
+    """
+    # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
+    zRot = buildingObj.rotation_euler.z
+    baseDeg = math.degrees(zRot) % 360
+    rotIndex = round(baseDeg / 90) % 4
+    
+    # 方向索引
+    if dirType == 'corner':
+        dirIndex = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[dir]
+    else:  # linear
+        dirIndex = {'N': 0, 'E': 1, 'S': 2, 'W': 3}[dir]
+    
+    # 有效索引 = (方向索引 + 旋转索引) % 4
+    # effectiveIndex表示"相对于建筑自身的有效方向"
+    # 原理：建筑旋转后，世界坐标的延伸方向相对于建筑自身会发生变化
+    return (dirIndex + rotIndex) % 4
+
 # 回廊延伸
 @update_boundbox
 def loggia_extend(contextObj:bpy.types.Object,
@@ -66,12 +99,22 @@ def loggia_extend(contextObj:bpy.types.Object,
         loggiaBase = utils.getObjByID(loggiaBase_id)
 
     # 2、添加L转角，或更新T转角/X转角 ---------------------------
+    # 计算有效方向索引
+    effectiveIndex = None
+    if extendType == EXTEND_TYPE.CORNER:
+        # L转角延伸：使用corner类型方向
+        effectiveIndex = __getEffectiveIndex(loggiaBase, dir, 'corner')
+    elif extendType == EXTEND_TYPE.LINE:
+        # 一字延伸：使用linear类型方向
+        effectiveIndex = __getEffectiveIndex(loggiaBase, dir, 'linear')
+    
     # L形转角
     if extendType == EXTEND_TYPE.CORNER: 
         # 添加转角回廊
         loggiaCorner = __add_loggia_corner(
             loggiaBase = loggiaBase,
             dir = dir,
+            effectiveIndex = effectiveIndex,
         )
     
     # T转角或X转角
@@ -90,6 +133,7 @@ def loggia_extend(contextObj:bpy.types.Object,
         loggiaCorner = loggiaCorner,
         extendType = extendType,
         dir = dir,
+        effectiveIndex = effectiveIndex,
     )
 
     # 4、转角结果的记录和标注 -------------------
@@ -155,7 +199,8 @@ def loggia_extend(contextObj:bpy.types.Object,
 
 # 生成回廊转角
 def __add_loggia_corner(loggiaBase:bpy.types.Object,
-                        dir):
+                        dir,
+                        effectiveIndex:int):
     bData:acaData = loggiaBase.ACA_data
 
     # 1、创建转角回廊 -----------------------------
@@ -181,7 +226,8 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
     cornerData['x_4'] = cornerData.y_3
 
     # 2、控制位移 -----------------------------
-    # 原始廊间是横版，还是竖版？
+    # 位移基于世界坐标方向和廊间朝向
+    # 判断廊间是横版还是竖版
     zRot = loggiaBase.rotation_euler.z
     if (abs(zRot - math.radians(0)) < 0.001
         or abs(zRot - math.radians(180)) < 0.001):
@@ -194,13 +240,13 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
     if isWE:
         if dir in ('NE','SE'):
             offset_v = Vector((offset_corner,0,0))
-        else:
+        else:  # NW, SW
             offset_v = Vector((-offset_corner,0,0))
     # 竖版，在廊间上下做转角
     else:
         if dir in ('NW','NE'):
             offset_v = Vector((0,offset_corner,0))
-        else:
+        else:  # SW, SE
             offset_v = Vector((0,-offset_corner,0))
     loggiaCorner.location = loggiaBase.location + offset_v 
 
@@ -217,6 +263,7 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
         toBuilding=loggiaCorner,
         spliceType='diagonal',
         dir=dir,
+        effectiveIndex=effectiveIndex,
     )
 
     return loggiaCorner
@@ -225,7 +272,7 @@ def __add_loggia_corner(loggiaBase:bpy.types.Object,
 # 用于在转角上做丁字或十字交叉
 # 通过调用buildingSplice中的__union_T_loggia和__union_X_loggia实现
 def __update_loggia_corner(loggiaCorner:bpy.types.Object,
-                  dir=''):
+                           dir=''):
     bData:acaData = loggiaCorner.ACA_data
     
     # 转角链接的廊间数量
@@ -250,11 +297,15 @@ def __update_loggia_corner(loggiaCorner:bpy.types.Object,
         elif 'E' not in cornerLinked:
             tdir = 'E'
         
+        # 计算丁字方向的有效索引
+        tEffectiveIndex = __getEffectiveIndex(loggiaCorner, tdir, 'linear')
+        
         # 调用buildingSplice中的丁字交叉函数
         buildingSplice.addSplice(
             fromBuilding=loggiaCorner,
             spliceType='T_loggia',
             dir=tdir,
+            effectiveIndex=tEffectiveIndex,
         )
 
     # 做十字交叉
@@ -272,6 +323,7 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
                         loggiaCorner:bpy.types.Object,
                         extendType, # 延伸类型：I,L,T,X
                         dir, # 延伸方向：N,S,W,E
+                        effectiveIndex:int,
                         ):
     bData:acaData = loggiaBase.ACA_data
 
@@ -327,26 +379,18 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
     # 3、控制旋转 --------------------------------
     # 3.1、L转角基于原廊间角度旋转
     if extendType == EXTEND_TYPE.CORNER:
-        # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
+        # 将旋转角度标准化
         zRot = loggiaBase.rotation_euler.z
         baseDeg = math.degrees(zRot) % 360
-        rotIndex = round(baseDeg / 90) % 4
-        
-        # 方向索引：NE=0, SE=1, SW=2, NW=3
-        dirIndex = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[dir]
-        
-        # 有效索引 = (方向索引 + 旋转索引) % 4
-        # effectiveIndex表示"相对于建筑自身的有效方向"
-        # 原理：建筑旋转后，世界坐标的延伸方向相对于建筑自身会发生变化
-        effectiveIndex = (dirIndex + rotIndex) % 4
+        baseDeg = round(baseDeg / 90) * 90
         
         # 根据有效索引确定新廊间的旋转方向
         # effectiveIndex 0, 2 → 顺时针旋转(+90°)
         # effectiveIndex 1, 3 → 逆时针旋转(-90°)
         if effectiveIndex in (0, 2):
-            newDeg = (round(baseDeg / 90) * 90 + 90) % 360
+            newDeg = (baseDeg + 90) % 360
         else:
-            newDeg = (round(baseDeg / 90) * 90 - 90) % 360
+            newDeg = (baseDeg - 90) % 360
         
         loggiaNew.rotation_euler.z = math.radians(newDeg)
     
@@ -664,10 +708,14 @@ def __connect_open_corner(loggiaNew:bpy.types.Object,
     if loggiaLoc.x < newLoggiaLoc.x and loggiaLoc.y > newLoggiaLoc.y:
         dirNext = 'NW'
 
+    # 计算有效方向索引
+    effectiveIndexNext = __getEffectiveIndex(loggiaNew, dirNext, 'corner')
+
     # 调用buildingSplice创建L形转角loggiaCornerNext
     loggiaCornerNext = __add_loggia_corner(
         loggiaBase = loggiaNew,
         dir = dirNext,
+        effectiveIndex = effectiveIndexNext,
     )
 
     # 3、回廊裁剪 ------------------------
