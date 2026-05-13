@@ -3104,20 +3104,33 @@ def __union_T_loggia(loggiaCorner:bpy.types.Object,
     buildingEave = 20*dk
     
     # 根据丁字方向确定方向向量和位置偏移
+    # 需要考虑loggiaCorner旋转的影响
+    # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
+    zRot = loggiaCorner.rotation_euler.z
+    baseDeg = math.degrees(zRot) % 360
+    rotIndex = round(baseDeg / 90) % 4
+    
+    # 方向索引：N=0, E=1, S=2, W=3
+    dirIndex = {'N': 0, 'E': 1, 'S': 2, 'W': 3}[tdir]
+    
+    # 有效方向索引 = (方向索引 + 旋转索引) % 4
+    effectiveIndex = (dirIndex + rotIndex) % 4
+    
+    # 根据有效方向索引确定tdim和tloc
     tdim = Vector((0,0,0))
     tloc = Vector((0,0,0))
-    if tdir == 'N':
+    if effectiveIndex == 0:  # N
         tdim = Vector((0,1,0))
         tloc = Vector((0,1,0))
-    elif tdir == 'S':
-        tdim = Vector((0,1,0))
-        tloc = Vector((0,-1,0))
-    elif tdir == 'W':
-        tdim = Vector((1,0,0))
-        tloc = Vector((-1,0,0))
-    elif tdir == 'E':
+    elif effectiveIndex == 1:  # E
         tdim = Vector((1,0,0))
         tloc = Vector((1,0,0))
+    elif effectiveIndex == 2:  # S
+        tdim = Vector((0,1,0))
+        tloc = Vector((0,-1,0))
+    else:  # W
+        tdim = Vector((1,0,0))
+        tloc = Vector((-1,0,0))
     
     # 1、转角屋调整 -------------------
     # 根据丁字转角的方向旋转
