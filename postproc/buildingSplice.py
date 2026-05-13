@@ -2898,37 +2898,19 @@ def __unionExtend(fromBuilding:bpy.types.Object,
     # 一、裁剪原廊间（fromBuilding）------------------------------------
     # 回廊转角不做
     if bData.combo_type != con.COMBO_LOGGIA_CORNER:
-        # 判断建筑方向
-        zRot = fromBuilding.rotation_euler.z
-        if (abs(zRot - math.radians(0)) < 0.001
-            or abs(zRot - math.radians(180)) < 0.001):
-            isWE = True
-        else:
-            isWE = False
-
-        # 判断拼接方向
-        if isWE:
-            if fromLoc.x < toLoc.x:
-                dir = 'E'
-            else:
-                dir = 'W'
-        else:
-            if fromLoc.y < toLoc.y:
-                dir = 'N'
-            else:
-                dir = 'S'
-                
+        # 将新廊间位置转换到原廊间的局部坐标系
+        # 使用矩阵逆变换：世界坐标 → 局部坐标
+        relLocal = fromBuilding.matrix_world.inverted() @ toLoc
+        relLocalX = relLocal.x
+        
+        # 面阔始终沿局部X轴，根据局部X方向判断裁剪方向
+        # 新廊间在局部-X方向时，裁剪-X侧出檐，boolX偏正
+        # 新廊间在局部+X方向时，裁剪+X侧出檐，boolX偏负
         offset = buildingEave/2
-        if isWE:
-            if dir == 'E':
-                boolX = -offset
-            else:
-                boolX = offset
+        if relLocalX > 0:
+            boolX = -offset
         else:
-            if dir == 'S':
-                boolX = offset
-            else:
-                boolX = -offset
+            boolX = offset
 
         boolCube_from = utils.addCube(
             name=_("出檐B裁剪") + con.BOOL_SUFFIX,
@@ -2950,15 +2932,10 @@ def __unionExtend(fromBuilding:bpy.types.Object,
         )
 
     # 二、裁剪新廊间（toBuilding）------------------------------------
-    # 计算原廊间相对于新廊间的位置（世界坐标）
-    relWorld = fromLoc - toLoc
-    
-    # 将相对位置转换到新廊间的局部坐标系
-    # 使用逆旋转矩阵（旋转角度取负）
-    zRot = toBuilding.rotation_euler.z
-    cosR = math.cos(-zRot)
-    sinR = math.sin(-zRot)
-    relLocalX = relWorld.x * cosR - relWorld.y * sinR
+    # 将原廊间位置转换到新廊间的局部坐标系
+    # 使用矩阵逆变换：世界坐标 → 局部坐标
+    relLocal = toBuilding.matrix_world.inverted() @ fromLoc
+    relLocalX = relLocal.x
     
     # 面阔始终沿局部X轴，根据局部X方向判断裁剪方向
     # 原廊间在局部-X方向时，裁剪-X侧出檐，boolX偏正
