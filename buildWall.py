@@ -105,6 +105,13 @@ def __tempWallproxy(buildingObj:bpy.types.Object,
     pTo = setting[2].split('/')
     pTo_x = int(pTo[0])
     pTo_y = int(pTo[1])
+
+    # 260512 防止生成不在地盘上的墙体
+    if (pFrom_x > len(net_x)-1
+        or pFrom_y > len(net_y)-1
+        or pTo_x > len(net_x)-1
+        or pTo_y > len(net_y)-1):
+        return None
     
     # 250226 如果是廊间装修，槛框做到穿插枋上皮
     # 此时上槛与抱头梁重叠
@@ -339,6 +346,10 @@ def __buildWall(buildingObj:bpy.types.Object,
     
     # 1、生成wallproxy，做为墙体生成的数据参考
     wallproxy = __tempWallproxy(buildingObj,wallID)
+    
+    # 260512 防止生成地盘范围之外的墙体
+    if wallproxy is None: return None
+    
     if wallproxy:
         # 将设置参数带入wallproxy，可进行个性化设置
         if origin_wallObj == None:
