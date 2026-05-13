@@ -327,37 +327,26 @@ def __add_loggia_extend(loggiaBase:bpy.types.Object,
     # 3、控制旋转 --------------------------------
     # 3.1、L转角基于原廊间角度旋转
     if extendType == EXTEND_TYPE.CORNER:
+        # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
         zRot = loggiaBase.rotation_euler.z
-        # 将原廊间角度标准化到0-360度范围
         baseDeg = math.degrees(zRot) % 360
-        # 四舍五入到最接近的90度倍数
-        baseDeg = round(baseDeg / 90) * 90
+        rotIndex = round(baseDeg / 90) % 4
         
-        # 原廊间横版，转角后为竖版
-        if (abs(zRot - math.radians(0)) < 0.001
-            or abs(zRot - math.radians(180)) < 0.001):
-            isWE = True
-        else:
-            isWE = False
+        # 方向索引：NE=0, SE=1, SW=2, NW=3
+        dirIndex = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[dir]
         
-        # 根据转角方向和原廊间朝向，判断旋转方向
-        # 注意：顺时针布局时，回廊应该逆时针旋转，以保持始终建筑向心
-        # 横版廊间：NE顺时针(+90度)，SE逆时针(-90度)，NW顺时针(+90度)，SW逆时针(-90度)
-        # 竖版廊间：NW/NE顺时针旋转(+90度)，SW/SE逆时针旋转(-90度)
-        if isWE:
-            if dir == 'NE':
-                newDeg = (baseDeg + 90) % 360
-            elif dir == 'SE':
-                newDeg = (baseDeg - 90) % 360
-            elif dir == 'NW':
-                newDeg = (baseDeg + 90) % 360
-            else:  # SW
-                newDeg = (baseDeg - 90) % 360
+        # 有效索引 = (方向索引 + 旋转索引) % 4
+        # effectiveIndex表示"相对于建筑自身的有效方向"
+        # 原理：建筑旋转后，世界坐标的延伸方向相对于建筑自身会发生变化
+        effectiveIndex = (dirIndex + rotIndex) % 4
+        
+        # 根据有效索引确定新廊间的旋转方向
+        # effectiveIndex 0, 2 → 顺时针旋转(+90°)
+        # effectiveIndex 1, 3 → 逆时针旋转(-90°)
+        if effectiveIndex in (0, 2):
+            newDeg = (round(baseDeg / 90) * 90 + 90) % 360
         else:
-            if dir in ('NW', 'NE'):
-                newDeg = (baseDeg + 90) % 360
-            else:  # SW, SE
-                newDeg = (baseDeg - 90) % 360
+            newDeg = (round(baseDeg / 90) * 90 - 90) % 360
         
         loggiaNew.rotation_euler.z = math.radians(newDeg)
     
