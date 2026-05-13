@@ -3003,14 +3003,24 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     dk = bData.DK
 
     # 1、数据准备 -----------------
-    # 判断原建筑是横版还是竖版
+    # 将旋转角度标准化为0, 1, 2, 3（分别对应0°, 90°, 180°, 270°）
     zRot = loggiaBase.rotation_euler.z
-    if (abs(zRot - math.radians(0)) < 0.001
-        or abs(zRot - math.radians(180)) < 0.001):
-        isWE = True
-    else:
-        isWE = False
-
+    baseDeg = math.degrees(zRot) % 360
+    rotIndex = round(baseDeg / 90) % 4
+    
+    # 方向索引：NE=0, SE=1, SW=2, NW=3
+    dirIndex = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[dir]
+    
+    # 有效索引 = (方向索引 + 旋转索引) % 4
+    # effectiveIndex表示"相对于建筑自身的有效方向"，用于确定镜像参数
+    # 原理：建筑旋转后，世界坐标的延伸方向相对于建筑自身会发生变化
+    # 例如：建筑旋转90°后向NW延伸，相当于建筑自身的NE方向
+    #       因为建筑顺时针转90°，原本的NW方向现在在建筑的左前方(NE位置)
+    # 验证：
+    #   - 旋转90°向NW：rotIndex=1, dirIndex=3, effectiveIndex=0(NE) → axis=X, flip=X
+    #   - 旋转270°向SW：rotIndex=3, dirIndex=2, effectiveIndex=1(SE) → axis=Y, flip=-
+    effectiveIndex = (dirIndex + rotIndex) % 4
+    
     # 计算裁剪中心boolCenter
     eaveExt = con.YANCHUAN_EX*dk + con.FLYRAFTER_EX*dk
     if bData.use_dg:
@@ -3024,38 +3034,31 @@ def __unionDiagonal(fromBuilding:bpy.types.Object,
     buildingH += con.SPLICE_HEIGHT_EXT_DK*dk # 保险高度
     boolCenter = Vector((offset,offset,buildingH/2))
 
-    # 做东南角SE
-    if ((isWE and dir == 'NE') # 横版向东北
-        or (not isWE and dir == 'SW') # 竖版向西南
-        ): 
+    # 根据有效索引确定镜像参数
+    # 有效索引 0 (NE)：use_axis=X, bisect=X, flip=X
+    # 有效索引 1 (SE)：use_axis=Y, bisect=Y, flip=-
+    # 有效索引 2 (SW)：use_axis=X, bisect=X, flip=-
+    # 有效索引 3 (NW)：use_axis=Y, bisect=Y, flip=Y
+    if effectiveIndex == 0:  # NE
         boolCenter *= Vector((1,-1,1))
-        use_axis=(True,False,False)
-        use_bisect=(True,False,False)
-        use_flip=(True,False,False)
-    # 做东北角NE
-    if ((isWE and dir == 'SE') # 横版向东南
-        or (not isWE and dir == 'NW') # 竖版向西南
-        ): 
+        use_axis = (True, False, False)
+        use_bisect = (True, False, False)
+        use_flip = (True, False, False)
+    elif effectiveIndex == 1:  # SE
         boolCenter *= Vector((1,1,1))
-        use_axis=(False,True,False)
-        use_bisect=(False,True,False)
-        use_flip=(False,False,False)
-    # 做西北角NW
-    if ((isWE and dir == 'SW') # 横版向东南
-        or (not isWE and dir == 'NE') # 竖版向西南
-        ): 
+        use_axis = (False, True, False)
+        use_bisect = (False, True, False)
+        use_flip = (False, False, False)
+    elif effectiveIndex == 2:  # SW
         boolCenter *= Vector((-1,1,1))
-        use_axis=(True,False,False)
-        use_bisect=(True,False,False)
-        use_flip=(False,False,False)
-    # 做西南角SW
-    if ((isWE and dir == 'NW') # 横版向东南
-        or (not isWE and dir == 'SE') # 竖版向西南
-        ): 
+        use_axis = (True, False, False)
+        use_bisect = (True, False, False)
+        use_flip = (False, False, False)
+    else:  # NW
         boolCenter *= Vector((-1,-1,1))
-        use_axis=(False,True,False)
-        use_bisect=(False,True,False)
-        use_flip=(False,True,False)
+        use_axis = (False, True, False)
+        use_bisect = (False, True, False)
+        use_flip = (False, True, False)
 
     # 2、转角裁剪 --------------------------------------
     # 260409 务必在做45度镜像前做裁剪，以免产生水密问题
