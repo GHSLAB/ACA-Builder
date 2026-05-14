@@ -310,10 +310,14 @@ def __update_loggia_corner(loggiaCorner:bpy.types.Object,
 
     # 做十字交叉
     if linkCount == 3:
+        # 计算十字方向的有效索引（使用dir参数）
+        xEffectiveIndex = __getEffectiveIndex(loggiaCorner, dir, 'linear')
+        
         # 调用buildingSplice中的十字交叉函数
         buildingSplice.addSplice(
             fromBuilding=loggiaCorner,
             spliceType='X_loggia',
+            effectiveIndex=xEffectiveIndex,
         )
 
     return loggiaCorner

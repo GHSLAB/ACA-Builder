@@ -160,8 +160,11 @@ def addSplice(fromBuilding:bpy.types.Object,
     # 回廊十字交叉
     if spliceType == 'X_loggia':
         utils.outputMsg(_("拼接建筑：回廊十字交叉..."))
+        if effectiveIndex is None:
+            raise ValueError("effectiveIndex is required for 'X_loggia' spliceType")
         result = __union_X_loggia(
             loggiaCorner=fromBuilding,
+            effectiveIndex=effectiveIndex,
         )
     
     if 'FINISHED' not in result:
@@ -3113,8 +3116,9 @@ def __union_T_loggia(loggiaCorner:bpy.types.Object,
         tloc = Vector((-1,0,0))
     
     # 1、转角屋调整 -------------------
-    # 根据丁字转角的方向旋转
-    if tdir in ('W','E'):
+    # 根据有效方向索引旋转子对象
+    # effectiveIndex 1(E) 或 3(W) 时需要旋转90度
+    if effectiveIndex in (1, 3):
         for layer in loggiaCorner.children:
             if con.BOOL_SUFFIX in layer.name:  continue
             layer.rotation_euler.z = math.radians(90)
@@ -3193,12 +3197,14 @@ def __union_T_loggia(loggiaCorner:bpy.types.Object,
 
 # 回廊十字交叉拼接
 # 用于在转角上做十字交叉，将丁字转角转换为十字转角
-def __union_X_loggia(loggiaCorner:bpy.types.Object,):
+def __union_X_loggia(loggiaCorner:bpy.types.Object,
+                     effectiveIndex:int):
     """
     回廊十字交叉拼接
     
     参数:
         loggiaCorner: 转角回廊对象
+        effectiveIndex: 有效方向索引
     """
     bData:acaData = loggiaCorner.ACA_data
     dk = bData.DK
@@ -3247,6 +3253,14 @@ def __union_X_loggia(loggiaCorner:bpy.types.Object,):
             cornerBoolCube.location = loc
 
     # 5、重新启用45度对称 -------------------
+    # 根据有效方向索引确定镜像参数
+    # effectiveIndex 0(N) 或 2(S) 时 use_bisect_flip_axis = (True,False,False)
+    # effectiveIndex 1(E) 或 3(W) 时 use_bisect_flip_axis = (False,False,False)
+    if effectiveIndex in (0, 2):
+        bisect_flip = (True, False, False)
+    else:
+        bisect_flip = (False, False, False)
+    
     allChildren = utils.getChildrenHierarchy(loggiaCorner)
     for obj in allChildren:
         if con.BOOL_SUFFIX in obj.name:
@@ -3257,6 +3271,6 @@ def __union_X_loggia(loggiaCorner:bpy.types.Object,):
             mod.show_render = True
             mod.use_axis = (True,True,False)
             mod.use_bisect_axis = (True,True,False)
-            mod.use_bisect_flip_axis = (True,False,False)
+            mod.use_bisect_flip_axis = bisect_flip
 
     return {'FINISHED'}
