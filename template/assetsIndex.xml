@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <assets>
-    <version type="Object">Version260512</version>
+    <version type="Object">Version260514</version>
     <mat_override type="Object">matCube.Stone</mat_override>
     <mat_wood type="Object">matCube.Wood</mat_wood>
     <mat_rock type="Object">matCube.Rock</mat_rock>

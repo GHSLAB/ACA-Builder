@@ -347,12 +347,7 @@ def __buildDGFangbyRoom(
         # 拉伸到开间面阔
         fangCopy.dimensions.x = fang['len']
         utils.applyTransform(fangCopy,use_scale=True)
-        # 设置对称
-        utils.addModifierMirror(
-            object=fangCopy,
-            mirrorObj=dgrootObj,
-            use_axis=fang['mirror']
-        )
+        
         # 栱垫板材质
         # 务必放在最后操作，该方法会删除原有的垫拱板，替换为新的mesh
         if '栱垫板' in fangSourceObj.name:
@@ -367,6 +362,14 @@ def __buildDGFangbyRoom(
         else:
             fangCopy = mat.paint(fangCopy,con.M_FANG_DGCONNECT,
                   override=True)
+        
+        # 260514 对称放在最后，以免栱垫板生成时错误获取dgBoard尺寸
+        # 设置对称
+        utils.addModifierMirror(
+            object=fangCopy,
+            mirrorObj=dgrootObj,
+            use_axis=fang['mirror']
+        )
         fangObjList.append(fangCopy)
             
     return fangObjList
